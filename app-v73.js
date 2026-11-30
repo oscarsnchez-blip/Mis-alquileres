@@ -1,5 +1,5 @@
 /* VERSION UNICA DE LA APP: cambiar solo esta linea. */
-window.MININOS_APP_VERSION='v265';
+window.MININOS_APP_VERSION='v266';
 
 /* V176: símbolos interiores de Cobros igualados a 14 px de Hipotecas en móvil. */
 (()=>{
@@ -100,14 +100,14 @@ window.MININOS_APP_VERSION='v265';
 /* V144 BASE CONSOLIDADA: acciones internas, ficha simple y sincronización completa. */
 window.addEventListener('load',function MININOS_V138(){
   const VERSION=window.MININOS_APP_VERSION,YEAR=String(new Date().getFullYear());
-  let currentPropertyId='',currentExpenseId='';
+  let currentPropertyId='';
   const field=label=>label==='IBI'?'ibiPaidByYear':'wastePaidByYear';
   const historyId=(id,label,year=YEAR)=>`annual-tax:${id}:${label}:${year}`;
   const receiptKey=(id,label,year=YEAR)=>`expense:${historyId(id,label,year)}`;
   const store=()=>{db.receiptFiles=db.receiptFiles&&typeof db.receiptFiles==='object'?db.receiptFiles:{};return db.receiptFiles};
   function save(){localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('mininos-local-updated',new Date().toISOString());if(typeof scheduleAutoUpload==='function')scheduleAutoUpload()}
-  function refreshAll(){if(typeof renderProfit==='function')renderProfit();if(typeof renderHistoricalExpenses==='function')renderHistoricalExpenses();renderAll()}
-  function reopen(id=currentPropertyId){refreshAll();requestAnimationFrame(()=>{if(currentExpenseId&&typeof showHistoricalExpense==='function')showHistoricalExpense(currentExpenseId);else if(id)showProperty(id)})}
+  function refreshAll(){if(typeof renderRentabilidad2==='function')renderRentabilidad2();renderAll()}
+  function reopen(id=currentPropertyId){refreshAll();requestAnimationFrame(()=>{if(id)showProperty(id)})}
   function version(){const h=document.querySelector('header h1');if(!h)return;h.querySelectorAll('.mininos-header-version,.mininos-version-badge').forEach(x=>x.remove());const b=document.createElement('small');b.className='mininos-header-version';b.textContent=VERSION;h.appendChild(b);document.title='Gestión Alquiler Mininos '+VERSION}
   function ask(title,text,ok='Aceptar'){
     return new Promise(resolve=>{let d=document.getElementById('mininosAsk102');if(!d){d=document.createElement('dialog');d.id='mininosAsk102';d.innerHTML='<div class="ask102"><b class="ask102title"></b><p></p><div><button type="button" class="secondary cancel">Cancelar</button><button type="button" class="accept">Aceptar</button></div></div>';document.body.appendChild(d)}d.querySelector('.ask102title').textContent=title;d.querySelector('p').textContent=text;d.querySelector('.accept').textContent=ok;const done=v=>{d.close();resolve(v)};d.querySelector('.cancel').onclick=()=>done(false);d.querySelector('.accept').onclick=()=>done(true);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal()})
@@ -131,8 +131,6 @@ window.addEventListener('load',function MININOS_V138(){
   const title=c=>(c?.querySelector(':scope > span')?.textContent||'').trim();
   function rebuild(id){currentPropertyId=id;const g=document.querySelector('#detailBody .detail-grid'),p=prop(id);if(!g||!p)return;[...g.children].forEach(c=>{const t=title(c);if(c.matches('.tax103,.tax102,.tax101,.tax100,.tax99-card,.tax94-card,.tax93-card,.tax83-card,.tax83')||['IBI anual','Fecha IBI','Tasa de basura','Fecha basura'].includes(t)||/^(IBI|Tasa de basura)\s+\d{4}(\s*·\s*justificante)?$/.test(t))c.remove()});/* IBI y basura se gestionan exclusivamente como gastos anuales de Rentabilidad. */}
   const baseShow=window.showProperty||showProperty;window.showProperty=showProperty=function(id){const r=baseShow(id);requestAnimationFrame(()=>rebuild(id));setTimeout(()=>rebuild(id),100);version();return r};
-  const baseExpense=window.showProfitExpense||showProfitExpense;window.showProfitExpense=showProfitExpense=function(id){currentExpenseId=id;currentPropertyId='';return baseExpense(id)};
-  window.deleteProfitExpense=deleteProfitExpense=async function(id){if(typeof viewer==='function'&&isViewer())return;const x=(db.profitExpenses||[]).find(v=>v.id===id);if(!x)return;if(!await ask('Eliminar gasto',`¿Eliminar ${x.concept||'este gasto'}?`,'Eliminar'))return;db.profitExpenses=db.profitExpenses.filter(v=>v.id!==id);const label=x.taxLabel||(String(x.concept||'').match(/^IBI\b/i)?'IBI':(/^Tasa(?: de)? basura\b/i.test(String(x.concept||''))?'Tasa de basura':''));if(label){const p=prop(x.propertyId),f=field(label),year=String(x.taxYear||YEAR);if(p?.[f])delete p[f][year];delete store()[receiptKey(x.propertyId,label,year)]}save();refreshAll()};
   const css=document.createElement('style');css.textContent=`
   #detailModal .tax103{display:grid!important;gap:8px!important;padding:11px 12px!important;border-radius:11px!important;background:#f7f9fb!important}
   .tax103top{display:grid!important;grid-template-columns:minmax(80px,1.15fr) minmax(90px,.85fr) minmax(115px,1.25fr)!important;align-items:center!important;gap:10px!important}
@@ -298,7 +296,7 @@ if(profit2Btn){
   profit2Btn.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();activateTab('profit2');if(typeof renderRentabilidad2==='function')renderRentabilidad2();};
 }
 document.querySelector('nav [data-tab="home"]')?.after(profit2Btn);
-E('deviceMode').value=deviceMode();applyDeviceMode();E('autoSync').checked=autoSyncEnabled();E('cloudPassword').value=savedCloudPassword();if(autoSyncEnabled())setTimeout(initialCloudSync,600);if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js?v=265').then(r=>r.update());
+E('deviceMode').value=deviceMode();applyDeviceMode();E('autoSync').checked=autoSyncEnabled();E('cloudPassword').value=savedCloudPassword();if(autoSyncEnabled())setTimeout(initialCloudSync,600);if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js?v=266').then(r=>r.update());
 
 /* mininos-v12-definitiva */
 const V12_TAX_FIELDS={IBI:'ibiPaidByYear','Tasa de basura':'wastePaidByYear'};
@@ -359,915 +357,7 @@ E('simCalculate').onclick=v12RenderSimulator;
 E('simCapital').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimulator()}};
 E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimulator()}};
 
-/* V12.2 integrada: Rentabilidad global y Fiscalidad mejorada */
-(() => {
-  'use strict';
-  const money = n => typeof euro === 'function' ? euro(n) : new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
-  const safe = s => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const getProp = id => typeof prop === 'function' ? prop(id) : db.properties.find(p=>p.id===id);
-  const viewer = () => typeof isViewer === 'function' && isViewer();
-  const currentYear = () => String(new Date().getFullYear());
-  const currentMonth = () => new Date().toISOString().slice(0,7);
-
-  db.profitExpenses = Array.isArray(db.profitExpenses) ? db.profitExpenses : [];
-
-  const style = document.createElement('style');
-  style.textContent = `
-    .profit-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .profit-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .profit-positive{color:var(--ok)}.profit-negative{color:var(--bad)}
-    .profit-source{font-size:11px;color:var(--mut);margin-top:4px}
-    .profit-table{min-width:720px}
-    .profit-card-row{cursor:pointer}
-    @media(max-width:600px){.profit-toolbar,.profit-kpis{grid-template-columns:1fr}.profit-table{min-width:650px}}
-  `;
-  document.head.appendChild(style);
-
-  function expenseMonthly(x){
-    const amount=Number(x.amount)||0;
-    return ({monthly:amount,quarterly:amount/3,semiannual:amount/6,annual:amount/12,once:0})[x.frequency] ?? amount;
-  }
-  function expenseAnnual(x,year){
-    const amount=Number(x.amount)||0;
-    if(x.frequency==='monthly') return amount*12;
-    if(x.frequency==='quarterly') return amount*4;
-    if(x.frequency==='semiannual') return amount*2;
-    if(x.frequency==='annual') return amount;
-    return (x.date||'').startsWith(year) ? amount : 0;
-  }
-  function activeContracts(year,month){
-    const point=month==='all' ? `${year}-12` : `${year}-${month}`;
-    return db.contracts.filter(c=>(!c.start||c.start.slice(0,7)<=point)&&(!c.end||c.end.slice(0,7)>=point));
-  }
-  function rentActual(c,year,month){
-    if(month==='all') return db.payments.filter(p=>p.contractId===c.id&&(p.month||'').startsWith(year)&&p.status!=='pendiente').reduce((a,p)=>a+(Number(p.amount)||0),0);
-    const p=db.payments.find(p=>p.contractId===c.id&&p.month===`${year}-${month}`&&p.status!=='pendiente');
-    return Number(p?.amount)||0;
-  }
-  function rentForecast(c,year,month){ return month==='all' ? (Number(c.rent)||0)*12 : Number(c.rent)||0; }
-  function mortgageCost(m,annual){
-    const payment=typeof currentLoanRow==='function' ? Number(currentLoanRow(m).payment)||0 : (typeof loan==='function'?Number(loan(m).pay)||0:0);
-    return payment*(annual?12:1);
-  }
-  function fixedPropertyCosts(p,annual){
-    const community=(Number(p.community)||0)*(annual?12:1);
-    const yearly=(Number(p.ibi)||0)+(Number(p.wasteTax)||0);
-    return community+(annual?yearly:yearly/12);
-  }
-  function v103AnnualTax(x){const t=String(x?.concept||'').trim();return x?.documentationOnly===true||x?.countInProfit===false||x?.sourceType==='annualTax'||String(x?.id||'').startsWith('annual-tax:')||/^IBI(?:\s|$)/i.test(t)||/^(?:Tasa(?:\s+de)?\s+)?basura(?:s)?(?:\s|$)/i.test(t)}
-  function v103AnnualTax(x){const t=String(x?.concept||'').trim();return x?.documentationOnly===true||x?.countInProfit===false||x?.sourceType==='annualTax'||String(x?.id||'').startsWith('annual-tax:')||/^IBI(?:\s|$)/i.test(t)||/^(?:Tasa(?:\s+de)?\s+)?basura(?:s)?(?:\s|$)/i.test(t)}
-  function manualCostsFor(propertyId,year,annual){
-    return db.profitExpenses.filter(x=>x.propertyId===propertyId&&x.active!==false&&x.documentationOnly!==true&&x.countInProfit!==false&&x.sourceType!=='annualTax'&&!String(x.id||'').startsWith('annual-tax:')&&(!x.start||x.start.slice(0,4)<=year)&&(!x.end||x.end.slice(0,4)>=year))
-      .reduce((a,x)=>a+(annual?expenseAnnual(x,year):expenseMonthly(x)),0);
-  }
-  function profitData(){
-    const year=E('profitYear')?.value||currentYear(), month=E('profitMonth')?.value||'all', mode='forecast', annual=month==='all';
-    const contracts=activeContracts(year,month), rows=db.properties.map(p=>{
-      const cs=contracts.filter(c=>c.propertyId===p.id);
-      const income=cs.reduce((a,c)=>a+(mode==='actual'?rentActual(c,year,month):rentForecast(c,year,month)),0);
-      const fixed=fixedPropertyCosts(p,annual), manual=manualCostsFor(p.id,year,annual);
-      const mortgages=db.mortgages.filter(m=>m.propertyId===p.id).reduce((a,m)=>a+mortgageCost(m,annual),0);
-      return {p,income,fixed,manual,mortgages,profit:income-fixed-manual-mortgages};
-    });
-    return {year,month,mode,annual,rows};
-  }
-
-  function openProfitExpense(id=''){
-    db.profitExpenses=Array.isArray(db.profitExpenses)?db.profitExpenses:[];
-    if(viewer()) return alert('Este dispositivo esta en modo solo lectura.');
-    if(!db.properties.length) return alert('Primero anade un piso.');
-    const x=db.profitExpenses.find(v=>v.id===id)||{};
-    const html = select('Piso','pfProperty',pOpts(),x.propertyId||db.properties[0].id)
-      + field('Concepto','pfConcept','text',x.concept,'required')
-      + field('Importe (EUR)','pfAmount','number',x.amount,'required min="0" step=".01"')
-      + select('Periodicidad','pfFrequency',[
-          ['monthly','Mensual'],['quarterly','Trimestral'],['semiannual','Semestral'],['annual','Anual'],['once','Pago unico']
-        ],x.frequency||'monthly')
-      + field('Fecha del pago unico','pfDate','date',x.date)
-      + field('Fecha de inicio','pfStart','date',x.start)
-      + field('Fecha de finalizacion','pfEnd','date',x.end)
-      + select('Deducible fiscalmente','pfDeductible',[['no','No'],['yes','Si']],x.deductible?'yes':'no')
-      + select('Estado','pfActive',[['yes','Activo'],['no','Inactivo']],x.active===false?'no':'yes')
-      + field('Observaciones','pfNotes','text',x.notes);
-    modal('Gasto de rentabilidad',html,()=>{
-      const item={id:x.id||uid(),propertyId:E('pfProperty').value,concept:E('pfConcept').value,amount:+E('pfAmount').value,frequency:E('pfFrequency').value,date:E('pfDate').value,start:E('pfStart').value,end:E('pfEnd').value,deductible:E('pfDeductible').value==='yes',active:E('pfActive').value==='yes',notes:E('pfNotes').value};
-      const i=db.profitExpenses.findIndex(v=>v.id===item.id); i<0?db.profitExpenses.push(item):db.profitExpenses[i]=item; persist(); renderProfit();
-    });
-  }
-  function deleteProfitExpense(id){
-    if(viewer()) return;
-    if(confirm('¿Eliminar este gasto de rentabilidad?')){db.profitExpenses=db.profitExpenses.filter(x=>x.id!==id);persist();renderProfit();}
-  }
-  function showProfitExpense(id){
-    const x=db.profitExpenses.find(v=>v.id===id);if(!x)return;
-    const frequency={monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',once:'Pago unico'}[x.frequency]||x.frequency;
-    if(typeof showDetail==='function') showDetail('📊',x.concept,getProp(x.propertyId)?.name||'',detailCell('Importe',money(x.amount))+detailCell('Periodicidad',frequency)+detailCell('Equivalente mensual',money(expenseMonthly(x)))+detailCell('Deducible',x.deductible?'Si':'No')+detailCell('Estado',x.active===false?'Inactivo':'Activo')+detailCell('Observaciones',safe(x.notes),true),viewer()?'':ownerIcon('✎','Editar',`E('detailModal').close();openProfitExpense('${id}')`));
-    else openProfitExpense(id);
-  }
-
-  function renderProfit(){
-    if(!E('profit')) return;
-    db.profitExpenses=Array.isArray(db.profitExpenses)?db.profitExpenses:[];
-    const d=profitData(), totals=d.rows.reduce((a,r)=>({income:a.income+r.income,fixed:a.fixed+r.fixed,manual:a.manual+r.manual,mortgages:a.mortgages+r.mortgages,profit:a.profit+r.profit}),{income:0,fixed:0,manual:0,mortgages:0,profit:0});
-    const factor=d.annual?1:12;
-    E('profitSummary').innerHTML=`<div class="profit-kpis">
-      <div class="card metric"><span class="muted">Ingresos ${d.annual?'anuales':'mensuales'}</span><b class="positive">${money(totals.income)}</b></div>
-      <div class="card metric"><span class="muted">Gastos generales</span><b class="negative">${money(totals.fixed+totals.manual)}</b></div>
-      <div class="card metric"><span class="muted">Cuotas hipotecarias</span><b class="negative">${money(totals.mortgages)}</b></div>
-      <div class="card metric"><span class="muted">Beneficio ${d.annual?'anual':'mensual'}</span><b class="${totals.profit>=0?'positive':'negative'}">${money(totals.profit)}</b></div>
-</div>`;
-    E('profitProperties').innerHTML=`<div class="card"><h3>Beneficio por inmueble</h3><div class="scroll"><table class="profit-table"><thead><tr><th>Inmueble</th><th>Ingresos</th><th>Gastos</th><th>Hipoteca</th><th>Beneficio</th></tr></thead><tbody>${d.rows.map(r=>`<tr><td><b>${safe(r.p.name)}</b></td><td>${money(r.income)}</td><td>${money(r.fixed+r.manual)}</td><td>${money(r.mortgages)}</td><td class="${r.profit>=0?'positive':'negative'}"><b>${money(r.profit)}</b></td></tr>`).join('')}<tr><th>TOTAL</th><th>${money(totals.income)}</th><th>${money(totals.fixed+totals.manual)}</th><th>${money(totals.mortgages)}</th><th>${money(totals.profit)}</th></tr></tbody></table></div><div class="profit-source">Ingresos desde Contratos/Cobros; comunidad, IBI y basura desde Pisos; cuotas desde Hipotecas; otros gastos desde Rentabilidad.</div></div>`;
-    E('profitExpenseList').innerHTML=db.profitExpenses.length?db.profitExpenses.map(x=>`<div class="card click-card" onclick="showProfitExpense('${x.id}')"><div class="row"><div><b>${safe(x.concept)}</b><div class="muted">${safe(getProp(x.propertyId)?.name||'')} · ${safe({monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',once:'Pago unico'}[x.frequency]||x.frequency)}</div></div><b>${money(x.amount)}</b></div><div class="detail-hint">Pulsa para ver la ficha</div>${viewer()?'':`<div class="icon-actions">${ownerIcon('✎','Editar',`openProfitExpense('${x.id}')`)}${ownerIcon('⌫','Eliminar',`deleteProfitExpense('${x.id}')`,'danger')}</div>`}</div>`).join(''):'<div class="card empty">No hay gastos manuales de rentabilidad</div>';
-  }
-
-  // Fiscalidad: mantener calculos existentes y cambiar solo interaccion/acciones.
-  const fiscalBase=renderFiscal;
-  renderFiscal=function(){
-    fiscalBase();
-    E('fiscalList')?.querySelectorAll('.card').forEach(card=>{
-      const edit=card.querySelector('button.secondary'), remove=card.querySelector('button.danger');
-      if(!edit) return;
-      const m=(edit.getAttribute('onclick')||'').match(/openExpense\('([^']+)'\)/); if(!m)return;
-      const id=m[1]; card.classList.add('click-card'); card.onclick=()=>showFiscalExpense(id);
-      const p=card.querySelector('p'); if(p){p.className='icon-actions';p.innerHTML=`${ownerIcon('✎','Editar',`openExpense('${id}')`)}${ownerIcon('⌫','Eliminar',`del('expenses','${id}')`,'danger')}`;}
-      if(!card.querySelector('.detail-hint')) card.querySelector('.row')?.insertAdjacentHTML('afterend','<div class="detail-hint">Pulsa para ver la ficha</div>');
-    });
-    if(typeof applyDeviceMode==='function')applyDeviceMode();
-  };
-  window.showFiscalExpense=function(id){
-    const x=db.expenses.find(v=>v.id===id);if(!x)return;
-    if(typeof showDetail==='function') showDetail('▥',x.category,getProp(x.propertyId)?.name||'',detailCell('Fecha',fmt(x.date))+detailCell('Importe',money(x.amount))+detailCell('Descripcion',safe(x.description),true)+detailCell('Vencimiento',fmt(x.expiry))+detailCell('Justificante',safe(x.receipt),true),viewer()?'':ownerIcon('✎','Editar',`E('detailModal').close();openExpense('${id}')`));
-    else openExpense(id);
-  };
-
-  // Crear pestana y controles.
-  const profitSection=document.createElement('section');profitSection.id='profit';profitSection.innerHTML=`<div class="row"><h2>Rentabilidad global</h2><button id="addProfitExpense">+ Anadir gasto</button></div><div class="card"><div class="profit-toolbar"><div><label>Año</label><select id="profitYear"></select></div><div><label>Periodo</label><select id="profitMonth"><option value="all">Todo el año</option>${Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${new Date(2026,i,1).toLocaleDateString('es-ES',{month:'long'})}</option>`).join('')}</select></div></div></div><div id="profitSummary"></div><div id="profitProperties"></div><div class="row"><h3>Otros gastos</h3></div><div id="profitExpenseList"></div>`;
-  E('data').before(profitSection);
-  const years=[...new Set([new Date().getFullYear(),...db.payments.map(x=>+(x.month||'0000').slice(0,4)),...db.expenses.map(x=>+(x.date||'0000').slice(0,4))])].filter(Boolean).sort((a,b)=>b-a);
-  E('profitYear').innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');
-  E('profitYear').value=currentYear();
-  const navData=document.querySelector('nav [data-tab="simulator"]');
-  const btn=document.querySelector('nav [data-tab="profit2"]');
-  if(!TAB_ORDER.includes('profit')){const i=TAB_ORDER.indexOf('simulator');TAB_ORDER.splice(i<0?TAB_ORDER.length:i,0,'profit');}
-  btn.onclick=()=>{activateTab('profit');renderProfit();};
-  E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;E('addProfitExpense').onclick=()=>openProfitExpense();
-
-  const allBase=renderAll;
-  renderAll=function(){allBase();renderProfit();};
-  window.openProfitExpense=openProfitExpense;window.deleteProfitExpense=deleteProfitExpense;window.showProfitExpense=showProfitExpense;window.renderProfit=renderProfit;
-  renderFiscal();renderProfit();
-
-  /* V12.4: ingresos manuales en Rentabilidad */
-  db.profitIncomes=Array.isArray(db.profitIncomes)?db.profitIncomes:[];
-  const profitHeader=E('addProfitExpense')?.parentElement;
-  if(profitHeader&&!E('addProfitIncome')){const b=document.createElement('button');b.id='addProfitIncome';b.className='secondary owner-action';b.textContent='+ Añadir ingreso';profitHeader.appendChild(b)}
-  function profitIncomeValue(x,year,month){if(x.active===false)return 0;const d=x.date||'';return month==='all'?(d.startsWith(year)?+x.amount||0:0):(d.startsWith(`${year}-${month}`)?+x.amount||0:0)}
-  const profitDataBaseV124=profitData;
-  profitData=function(){const d=profitDataBaseV124();d.rows.forEach(r=>{const extra=db.profitIncomes.filter(x=>x.propertyId===r.p.id).reduce((a,x)=>a+profitIncomeValue(x,d.year,d.month),0);r.income+=extra;r.profit+=extra});return d};
-  function openProfitIncome(id=''){if(viewer())return alert('Este dispositivo está en modo solo lectura.');if(!db.properties.length)return alert('Primero añade un piso.');const x=db.profitIncomes.find(v=>v.id===id)||{};modal('Ingreso de rentabilidad',select('Piso','piProperty',pOpts(),x.propertyId||db.properties[0].id)+field('Fecha','piDate','date',x.date||today(),'required')+select('Categoría','piCategory',[['Alquiler extraordinario','Alquiler extraordinario'],['Regularización','Regularización'],['Fianza retenida','Fianza retenida'],['Indemnización','Indemnización'],['Venta de mobiliario','Venta de mobiliario'],['Otro ingreso','Otro ingreso']],x.category||'Otro ingreso')+field('Concepto / pagador','piConcept','text',x.concept,'required')+field('Importe (€)','piAmount','number',x.amount,'required min="0" step=".01"')+select('Estado','piActive',[['yes','Activo'],['no','Inactivo']],x.active===false?'no':'yes')+field('Observaciones','piNotes','text',x.notes),()=>{const item={id:x.id||uid(),propertyId:E('piProperty').value,date:E('piDate').value,category:E('piCategory').value,concept:E('piConcept').value,amount:+E('piAmount').value,active:E('piActive').value==='yes',notes:E('piNotes').value};const i=db.profitIncomes.findIndex(v=>v.id===item.id);i<0?db.profitIncomes.push(item):db.profitIncomes[i]=item;persist()})}
-  function deleteProfitIncome(id){if(viewer())return;if(confirm('¿Eliminar este ingreso?')){db.profitIncomes=db.profitIncomes.filter(x=>x.id!==id);persist()}}
-  function showProfitIncome(id){const x=db.profitIncomes.find(v=>v.id===id);if(!x)return;showDetail('€',x.concept,getProp(x.propertyId)?.name||'',detailCell('Fecha',fmt(x.date))+detailCell('Importe',money(x.amount))+detailCell('Categoría',safe(x.category))+detailCell('Estado',x.active===false?'Inactivo':'Activo')+detailCell('Observaciones',safe(x.notes),true),viewer()?'':ownerIcon('✎','Editar',`E('detailModal').close();openProfitIncome('${id}')`))}
-  const renderProfitBaseV124=renderProfit;
-  renderProfit=function(){db.profitIncomes=Array.isArray(db.profitIncomes)?db.profitIncomes:[];renderProfitBaseV124();const expenses=E('profitExpenseList');if(!expenses)return;let box=E('profitIncomeList');if(!box){const title=document.createElement('div');title.className='row';title.innerHTML='<h3>Otros ingresos</h3>';box=document.createElement('div');box.id='profitIncomeList';expenses.parentNode.insertBefore(title,expenses.previousElementSibling);expenses.parentNode.insertBefore(box,expenses.previousElementSibling)}const y=E('profitYear').value,m=E('profitMonth').value,xs=db.profitIncomes.filter(x=>m==='all'?(x.date||'').startsWith(y):(x.date||'').startsWith(`${y}-${m}`));box.innerHTML=xs.length?xs.map(x=>`<div class="card click-card" onclick="showProfitIncome('${x.id}')"><div class="row"><div><b>${safe(x.concept)}</b><div class="muted">${safe(getProp(x.propertyId)?.name||'')} · ${fmt(x.date)} · ${safe(x.category)}</div></div><b class="positive">${money(x.amount)}</b></div><div class="detail-hint">Pulsa para ver la ficha</div>${viewer()?'':`<div class="icon-actions">${ownerIcon('✎','Editar',`openProfitIncome('${x.id}')`)}${ownerIcon('⌫','Eliminar',`deleteProfitIncome('${x.id}')`,'danger')}</div>`}</div>`).join(''):'<div class="card empty">No hay otros ingresos para este periodo</div>';if(typeof applyDeviceMode==='function')applyDeviceMode()};
-  window.openProfitIncome=openProfitIncome;window.deleteProfitIncome=deleteProfitIncome;window.showProfitIncome=showProfitIncome;E('addProfitIncome').onclick=()=>openProfitIncome();E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;renderProfit();
-
-
-  /* Ajustes solicitados sobre el ultimo index bueno */
-  const paStyle=document.createElement('style');paStyle.textContent=`#profit .profit-topbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px;flex-wrap:wrap}#profit .profit-add-btn{width:auto;padding:9px 13px;border-radius:999px;box-shadow:none;font-size:13px}#profit .profit-cost{border:0;background:transparent;color:inherit;padding:5px 7px;box-shadow:none;font:inherit;font-weight:700}#profit .profit-cost-detail td{padding:0;background:#f8fbfd}#profit .profit-lines{padding:10px 14px;display:grid;gap:7px}#profit .profit-line{display:flex;justify-content:space-between;gap:12px;font-size:12px}#profit .profit-line span{color:var(--mut)}@media(max-width:520px){#profit .profit-topbar{justify-content:stretch}#profit .profit-add-btn{flex:1}}`;document.head.appendChild(paStyle);
-  E('profit')?.querySelector('h2')?.remove();
-  if(profitHeader){profitHeader.className='profit-topbar';E('addProfitExpense').className='profit-add-btn owner-action';E('addProfitExpense').innerHTML='＋ Gasto';E('addProfitIncome').className='profit-add-btn secondary owner-action';E('addProfitIncome').innerHTML='＋ Ingreso'}
-  function paFreqValue(x,year,month){if(x.active===false)return 0;const point=`${year}-${month==='all'?'12':month}`;if(x.start&&x.start.slice(0,7)>point)return 0;if(x.end&&x.end.slice(0,7)<`${year}-${month==='all'?'01':month}`)return 0;const a=Number(x.amount)||0;if(month==='all')return x.frequency==='monthly'?a*12:x.frequency==='quarterly'?a*4:x.frequency==='semiannual'?a*2:x.frequency==='annual'?a:(x.date||'').startsWith(year)?a:0;return x.frequency==='once'?((x.date||'').startsWith(`${year}-${month}`)?a:0):x.frequency==='monthly'?a:x.frequency==='quarterly'?a/3:x.frequency==='semiannual'?a/6:x.frequency==='annual'?a/12:0}
-  profitIncomeValue=paFreqValue;
-  openProfitIncome=function(id=''){if(viewer())return alert('Este dispositivo está en modo solo lectura.');if(!db.properties.length)return alert('Primero añade un piso.');const x=db.profitIncomes.find(v=>v.id===id)||{},freq=[['monthly','Mensual'],['quarterly','Trimestral'],['semiannual','Semestral'],['annual','Anual'],['once','Ingreso único']];modal('Ingreso de rentabilidad',select('Piso','piProperty',pOpts(),x.propertyId||db.properties[0].id)+select('Categoría','piCategory',[['Alquiler extraordinario','Alquiler extraordinario'],['Regularización','Regularización'],['Fianza retenida','Fianza retenida'],['Indemnización','Indemnización'],['Venta de mobiliario','Venta de mobiliario'],['Otro ingreso','Otro ingreso']],x.category||'Otro ingreso')+field('Concepto / pagador','piConcept','text',x.concept,'required')+field('Importe (€)','piAmount','number',x.amount,'required min="0" step=".01"')+select('Periodicidad','piFrequency',freq,x.frequency||'once')+field('Fecha del ingreso único','piDate','date',x.date||today())+field('Fecha de inicio','piStart','date',x.start)+field('Fecha de finalización','piEnd','date',x.end)+select('Estado','piActive',[['yes','Activo'],['no','Inactivo']],x.active===false?'no':'yes')+field('Observaciones','piNotes','text',x.notes),()=>{const item={id:x.id||uid(),propertyId:E('piProperty').value,date:E('piDate').value,category:E('piCategory').value,concept:E('piConcept').value,amount:+E('piAmount').value,frequency:E('piFrequency').value,start:E('piStart').value,end:E('piEnd').value,active:E('piActive').value==='yes',notes:E('piNotes').value},i=db.profitIncomes.findIndex(v=>v.id===item.id);i<0?db.profitIncomes.push(item):db.profitIncomes[i]=item;persist()})};
-  showProfitIncome=function(id){const x=db.profitIncomes.find(v=>v.id===id);if(!x)return;const f={monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',once:'Ingreso único'}[x.frequency]||'Ingreso único';showDetail('€',x.concept,getProp(x.propertyId)?.name||'',detailCell('Importe',money(x.amount))+detailCell('Periodicidad',f)+detailCell('Fecha única',x.frequency==='once'?fmt(x.date):'No aplica')+detailCell('Inicio',fmt(x.start))+detailCell('Finalización',fmt(x.end))+detailCell('Categoría',safe(x.category))+detailCell('Estado',x.active===false?'Inactivo':'Activo')+detailCell('Observaciones',safe(x.notes),true),viewer()?'':ownerIcon('✎','Editar',`E('detailModal').close();openProfitIncome('${id}')`))};window.openProfitIncome=openProfitIncome;window.showProfitIncome=showProfitIncome;
-  let paOpen='';function paLines(r,d){const out=[],add=(n,v)=>{if(Math.abs(v)>.005)out.push(`<div class="profit-line"><span>${safe(n)}</span><b>${money(v)}</b></div>`)};add('Comunidad',(Number(r.p.community)||0)*(d.annual?12:1));add('IBI',(Number(r.p.ibi)||0)/(d.annual?1:12));add('Tasa de basura',(Number(r.p.wasteTax)||0)/(d.annual?1:12));db.profitExpenses.filter(x=>x.propertyId===r.p.id&&x.active!==false&&(!x.start||x.start.slice(0,4)<=d.year)&&(!x.end||x.end.slice(0,4)>=d.year)).forEach(x=>add(x.concept,d.annual?expenseAnnual(x,d.year):expenseMonthly(x)));return out.join('')||'<span class="muted">No hay gastos para este periodo.</span>'}
-  const paRender=renderProfit;renderProfit=function(){paRender();const d=profitData(),body=E('profitProperties')?.querySelector('tbody');if(body){const rows=[...body.rows];for(let i=d.rows.length-1;i>=0;i--){const r=d.rows[i],tr=rows[i],cell=tr?.cells[2];if(!cell)continue;cell.innerHTML=`<button class="profit-cost" onclick="toggleProfitCosts('${r.p.id}')">${money(r.fixed+r.manual)} ${paOpen===r.p.id?'▴':'▾'}</button>`;if(paOpen===r.p.id){const detail=body.insertRow(i+1),td=detail.insertCell();detail.className='profit-cost-detail';td.colSpan=5;td.innerHTML=`<div class="profit-lines">${paLines(r,d)}</div>`}}}if(typeof applyDeviceMode==='function')applyDeviceMode()};window.renderProfit=renderProfit;window.toggleProfitCosts=id=>{paOpen=paOpen===id?'':id;renderProfit()};E('addProfitIncome').onclick=()=>openProfitIncome();
-  const paNav=document.querySelector('nav [data-tab="profit2"]');if(paNav)document.querySelector('nav [data-tab="home"]')?.after(paNav);for(let i=TAB_ORDER.length-1;i>=0;i--)if(TAB_ORDER[i]==='profit'||TAB_ORDER[i]==='profit2')TAB_ORDER.splice(i,1);TAB_ORDER.splice(1,0,'profit2');
-
-
-  /* Correccion puntual: titulo visible y detalle de gastos por cada inmueble */
-  const fixProfitTitle=()=>{
-    const section=E('profit');if(!section)return;
-    let title=section.querySelector(':scope > h2');
-    if(!title){title=document.createElement('h2');section.insertBefore(title,section.firstChild)}
-    title.textContent='Rentabilidad';
-  };
-  function openPropertyExpenseDetail(propertyId){
-    const d=profitData(),r=d.rows.find(row=>row.p.id===propertyId);if(!r)return;
-    const period=d.annual?d.year:E('profitMonth').selectedOptions[0].text+' '+d.year;
-    const total=r.fixed+r.manual;
-    showDetail('€','Gastos de '+r.p.name,period,
-      detailCell('Total de gastos',money(total),true)+
-      `<div class="detail-cell detail-wide"><span>Desglose</span><div class="rc-lines" style="padding:7px 0 0">${rcBreakdown(r,d)}</div></div>`
-    );
-  }
-  function bindExpenseDetails(){
-    fixProfitTitle();
-    const d=profitData(),rows=[...E('profitProperties')?.querySelectorAll('tbody tr')||[]].filter(tr=>!tr.classList.contains('rc-detail')&&!tr.classList.contains('profit-cost-detail'));
-    d.rows.forEach((r,i)=>{
-      const tr=rows[i],cell=tr?.cells?.[2];if(!cell)return;
-      cell.innerHTML='';
-      const button=document.createElement('button');
-      button.type='button';button.className='rc-cost';button.textContent=money(r.fixed+r.manual)+'  ⓘ';
-      button.title='Ver de dónde vienen los gastos';button.setAttribute('aria-label','Ver detalle de gastos de '+r.p.name);
-      button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openPropertyExpenseDetail(r.p.id)});
-      cell.appendChild(button);
-    });
-  }
-  const finalProfitRender=renderProfit;
-  renderProfit=function(){finalProfitRender();bindExpenseDetails()};
-  window.renderProfit=renderProfit;
-  window.openPropertyExpenseDetail=openPropertyExpenseDetail;
-  fixProfitTitle();bindExpenseDetails();
-
-
-  /* SOLO DOS CAMBIOS SOBRE INDEX 35: KPIs juntos y apertura fiable del detalle */
-  const onlyTwoStyle=document.createElement('style');
-  onlyTwoStyle.textContent=`
-    #profit .profit-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;background:#fff!important;border:1px solid #e2eaf0!important;border-radius:14px!important;overflow:hidden!important;margin-bottom:10px!important}
-    #profit .profit-kpis .card{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:9px 10px!important;min-height:0!important;border-right:1px solid #e8eef2!important;border-bottom:1px solid #e8eef2!important}
-    #profit .profit-kpis .card:nth-child(2n){border-right:0!important}
-    #profit .profit-kpis .card:nth-child(4){border-bottom:0!important}
-    #profit .profit-kpis .card:last-child{grid-column:auto!important;border-right:0!important;border-bottom:0!important;border-top:0!important}
-    #profit .profit-kpis .metric:before{display:none!important}
-    #profit .profit-kpis .muted{font-size:10px!important;line-height:1.15!important}
-    #profit .profit-kpis b{font-size:14px!important;line-height:1.15!important;margin-top:3px!important}
-    @media(min-width:720px){#profit .profit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}#profit .profit-kpis .card{border-bottom:0!important}#profit .profit-kpis .card:nth-child(2n){border-right:1px solid #e8eef2!important}#profit .profit-kpis .card:last-child{border-right:0!important}}
-  `;
-  document.head.appendChild(onlyTwoStyle);
-  function openExpenseDetail35(propertyId){
-    const d=profitData(),r=d.rows.find(x=>x.p.id===propertyId);if(!r)return;
-    const period=d.annual?d.year:E('profitMonth').selectedOptions[0].text+' '+d.year;
-    showDetail('€','Gastos de '+r.p.name,period,detailCell('Total',money(r.fixed+r.manual),true)+`<div class="detail-cell detail-wide"><span>Conceptos incluidos</span><div class="profit-lines">${paLines(r,d)}</div></div>`);
-  }
-  function bindExpenseDetail35(){
-    const d=profitData(),body=E('profitProperties')?.querySelector('tbody');if(!body)return;
-    const rows=[...body.rows].filter(tr=>tr.cells.length===5&&tr.cells[0]?.tagName==='TD').slice(0,d.rows.length);
-    d.rows.forEach((r,i)=>{
-      const cell=rows[i]?.cells[2];if(!cell)return;
-      let b=cell.querySelector('button');
-      if(!b){b=document.createElement('button');cell.replaceChildren(b)}
-      b.type='button';b.className='oscar-expense-detail';b.textContent=money(r.fixed+r.manual)+' ⓘ';b.dataset.propertyId=r.p.id;
-    });
-  }
-  E('profitProperties').addEventListener('click',e=>{
-    const b=e.target.closest('button.oscar-expense-detail');if(!b)return;
-    e.preventDefault();e.stopPropagation();openExpenseDetail35(b.dataset.propertyId);
-  });
-  const onlyTwoRenderBase=renderProfit;
-  renderProfit=function(){onlyTwoRenderBase();bindExpenseDetail35()};
-  window.renderProfit=renderProfit;
-  E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;
-  bindExpenseDetail35();
-
-
-  /* Boton unido directamente al modal, manteniendo intactos los KPIs */
-  window.openExpenseDetail35=openExpenseDetail35;
-  function bindDirectExpenseButtons(){
-    const d=profitData(),body=E('profitProperties')?.querySelector('tbody');if(!body)return;
-    const rows=[...body.rows].filter(tr=>tr.cells.length===5&&tr.cells[0]?.tagName==='TD').slice(0,d.rows.length);
-    d.rows.forEach((r,i)=>{
-      const cell=rows[i]?.cells[2];if(!cell)return;
-      let b=cell.querySelector('button.oscar-expense-detail');if(!b){b=document.createElement('button');cell.replaceChildren(b)}
-      b.type='button';b.className='oscar-expense-detail';b.textContent=money(r.fixed+r.manual)+' ⓘ';
-      b.onclick=e=>{e.preventDefault();e.stopPropagation();openExpenseDetail35(r.p.id);return false};
-    });
-  }
-  const directExpenseRenderBase=renderProfit;
-  renderProfit=function(){directExpenseRenderBase();bindDirectExpenseButtons()};
-  window.renderProfit=renderProfit;E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;bindDirectExpenseButtons();
-
-
-  /* Correccion exclusiva del boton de gastos sobre el fichero adjunto */
-  window.openExpenseDetailStable=function(propertyId){
-    const d=profitData();
-    const r=d.rows.find(x=>String(x.p.id)===String(propertyId));
-    if(!r)return;
-    const period=d.annual?d.year:E('profitMonth').selectedOptions[0].text+' '+d.year;
-    showDetail('€','Gastos de '+r.p.name,period,
-      detailCell('Total',money(r.fixed+r.manual),true)+
-      `<div class="detail-cell detail-wide"><span>Conceptos incluidos</span><div class="profit-lines">${paLines(r,d)}</div></div>`
-    );
-  };
-  function bindStableExpenseButtons(){
-    const d=profitData(),body=E('profitProperties')?.querySelector('tbody');
-    if(!body)return;
-    const rows=[...body.rows].filter(tr=>tr.cells.length===5&&tr.cells[0]?.tagName==='TD').slice(0,d.rows.length);
-    d.rows.forEach((r,i)=>{
-      const cell=rows[i]?.cells[2];
-      if(!cell)return;
-      cell.innerHTML=`<button type="button" class="oscar-expense-detail" data-expense-property="${safe(r.p.id)}">${money(r.fixed+r.manual)} ⓘ</button>`;
-    });
-  }
-  document.addEventListener('click',function(e){
-    const button=e.target.closest('[data-expense-property]');
-    if(!button)return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    window.openExpenseDetailStable(button.dataset.expenseProperty);
-  },true);
-  const stableExpenseRenderBase=renderProfit;
-  renderProfit=function(){
-    stableExpenseRenderBase();
-    bindStableExpenseButtons();
-  };
-  window.renderProfit=renderProfit;
-  E('profitYear').onchange=renderProfit;
-  E('profitMonth').onchange=renderProfit;
-  bindStableExpenseButtons();
-
-
-  /* V13: Fiscalidad integrada en Rentabilidad */
-  const v13Style=document.createElement('style');
-  v13Style.textContent=`
-    #fiscal,nav [data-tab="fiscal"]{display:none!important}
-    #profit .profit-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-    #profit .profit-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;background:#fff!important;border:1px solid #e2eaf0!important;border-radius:14px!important;overflow:hidden!important;margin-bottom:10px!important}
-    #profit .profit-kpis .card{grid-column:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px!important;min-height:0!important;border-right:1px solid #e8eef2!important;border-bottom:1px solid #e8eef2!important;border-top:0!important}
-    #profit .profit-kpis .card:nth-child(2n){border-right:0!important}#profit .profit-kpis .card:nth-child(n+3){border-bottom:0!important}
-    #profit .profit-kpis .metric:before{display:none!important}
-    .expense-alert-yes{color:var(--warn);font-weight:700}
-    nav button .navicon{color:#647b8d}nav button .navicon svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}nav button.on .navicon{color:#fff}
-    @media(max-width:600px){#profit .profit-toolbar{grid-template-columns:1fr!important}}
-  `;document.head.appendChild(v13Style);
-
-  const v13Icons={home:'<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5"/></svg>',properties:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>',contracts:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6zM15 3v4h4M9 11h6M9 15h6"/></svg>',payments:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>',mortgages:'<svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v9M9 10v9M15 10v9M19 10v9M3 20h18"/></svg>',profit:'<svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2M4 8l6-4 6 7 5-5"/></svg>',future:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 12 17 7M14 7h3v3"/></svg>',simulator:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h.01M8 15h2M12 15h2M16 15h.01"/></svg>',data:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/></svg>'};
-  document.querySelectorAll('nav [data-tab]').forEach(b=>{const i=b.querySelector('.navicon');if(i&&v13Icons[b.dataset.tab])i.innerHTML=v13Icons[b.dataset.tab]});
-
-  /* Conserva los gastos fiscales antiguos incorporándolos una sola vez. */
-  db.profitExpenses=Array.isArray(db.profitExpenses)?db.profitExpenses:[];
-  db.expenses.forEach(x=>{if(!db.profitExpenses.some(p=>p.legacyFiscalId===x.id))db.profitExpenses.push({id:uid(),legacyFiscalId:x.id,propertyId:x.propertyId,category:x.category||'Otro',concept:x.description||x.category||'Gasto fiscal',amount:Number(x.amount)||0,frequency:'once',date:x.date,start:x.date,end:x.expiry||x.date,alert:false,active:true,deductible:true,notes:x.receipt||''})});
-
-  const expenseTypes=['Comunidad','Seguro','Reparación y conservación','Suministros','Gestoría','Impuestos y tasas','Intereses hipotecarios','Amortización fiscal','Otro'];
-  function v13ExpenseActive(x,year,month){const point=`${year}-${month}`,start=(x.start||x.date||'').slice(0,7),end=(x.end||'').slice(0,7);if(x.active===false||(start&&point<start)||(end&&point>end))return false;if(x.frequency==='once')return (x.date||'').slice(0,7)===point;return true}
-  function v13ExpenseMonthValue(x,year,month){if(!v13ExpenseActive(x,year,month))return 0;const a=Number(x.amount)||0;if(x.frequency==='annual')return a/12;if(x.frequency==='semiannual')return a/6;if(x.frequency==='quarterly')return a/3;if(x.frequency==='monthly')return a;return a}
-  function v13ExpensePeriodValue(x,year,month){if(month!=='all')return v13ExpenseMonthValue(x,year,month);return Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')).reduce((a,m)=>a+v13ExpenseMonthValue(x,year,m),0)}
-  manualCostsFor=function(propertyId,year,annual){const m=annual?'all':E('profitMonth').value;return db.profitExpenses.filter(x=>x.propertyId===propertyId&&!v103AnnualTax(x)).reduce((a,x)=>a+v13ExpensePeriodValue(x,year,m),0)};
-  paLines=function(r,d){const out=[],add=(n,v)=>{if(Math.abs(v)>.005)out.push(`<div class="profit-line"><span>${safe(n)}</span><b>${money(v)}</b></div>`)};add('Comunidad',(Number(r.p.community)||0)*(d.annual?12:1));add('IBI',(Number(r.p.ibi)||0)/(d.annual?1:12));add('Tasa de basura',(Number(r.p.wasteTax)||0)/(d.annual?1:12));db.profitExpenses.filter(x=>x.propertyId===r.p.id&&!v103AnnualTax(x)).forEach(x=>add(`${x.category||'Otro'} · ${x.concept}`,v13ExpensePeriodValue(x,d.year,d.month)));return out.join('')||'<span class="muted">No hay gastos para este periodo.</span>'};
-
-  openProfitExpense=function(id=''){
-    if(viewer())return alert('Este dispositivo está en modo solo lectura.');if(!db.properties.length)return alert('Primero añade un piso.');
-    const x=db.profitExpenses.find(v=>v.id===id)||{};
-    const html=select('Piso','pfProperty',pOpts(),x.propertyId||db.properties[0].id)+select('Tipo de gasto','pfCategory',expenseTypes.map(v=>[v,v]),x.category||'Otro')+field('Concepto / proveedor','pfConcept','text',x.concept,'required')+field('Importe (€)','pfAmount','number',x.amount,'required min="0" step=".01"')+select('Periodicidad','pfFrequency',[['monthly','Mensual'],['quarterly','Trimestral'],['semiannual','Semestral'],['annual','Anual'],['once','Pago único']],x.frequency||'monthly')+field('Fecha del pago único','pfDate','date',x.date)+field('Fecha de inicio','pfStart','date',x.start)+field('Fecha de finalización / vencimiento','pfEnd','date',x.end)+select('Aviso','pfAlert',[['no','No'],['yes','Sí']],x.alert?'yes':'no')+select('Deducible fiscalmente','pfDeductible',[['no','No'],['yes','Sí']],x.deductible?'yes':'no')+select('Estado','pfActive',[['yes','Activo'],['no','Inactivo']],x.active===false?'no':'yes')+field('Observaciones / justificante','pfNotes','text',x.notes);
-    modal('Gasto de rentabilidad',html,()=>{const item={id:x.id||uid(),legacyFiscalId:x.legacyFiscalId,propertyId:E('pfProperty').value,category:E('pfCategory').value,concept:E('pfConcept').value,amount:+E('pfAmount').value,frequency:E('pfFrequency').value,date:E('pfDate').value,start:E('pfStart').value,end:E('pfEnd').value,alert:E('pfAlert').value==='yes',deductible:E('pfDeductible').value==='yes',active:E('pfActive').value==='yes',notes:E('pfNotes').value};const i=db.profitExpenses.findIndex(v=>v.id===item.id);i<0?db.profitExpenses.push(item):db.profitExpenses[i]=item;persist()});
-  };window.openProfitExpense=openProfitExpense;
-  showProfitExpense=function(id){const x=db.profitExpenses.find(v=>v.id===id);if(!x)return;const f={monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',once:'Pago único'}[x.frequency]||x.frequency;showDetail('📊',x.concept,getProp(x.propertyId)?.name||'',detailCell('Tipo',safe(x.category))+detailCell('Importe',money(x.amount))+detailCell('Periodicidad',f)+detailCell('Equivalente mensual',money(x.frequency==='annual'?(Number(x.amount)||0)/12:expenseMonthly(x)))+detailCell('Inicio',fmt(x.start))+detailCell('Vencimiento',fmt(x.end))+detailCell('Aviso',x.alert?'Sí':'No')+detailCell('Deducible',x.deductible?'Sí':'No')+detailCell('Estado',x.active===false?'Inactivo':'Activo')+detailCell('Observaciones',safe(x.notes),true),viewer()?'':ownerIcon('✎','Editar',`E('detailModal').close();openProfitExpense('${id}')`))};window.showProfitExpense=showProfitExpense;
-
-  /* Selector de inmueble y retirada de Fiscalidad. */
-  const toolbar=E('profitYear')?.closest('.profit-toolbar');
-  if(toolbar&&!E('profitProperty')){const wrap=document.createElement('div');wrap.innerHTML='<label>Inmueble</label><select id="profitProperty"></select>';toolbar.appendChild(wrap)}
-  function fillProfitProperties(){const old=E('profitProperty')?.value||'all';E('profitProperty').innerHTML='<option value="all">Todos los pisos</option>'+pOpts().map(([id,name])=>`<option value="${safe(id)}">${safe(name)}</option>`).join('');if([...E('profitProperty').options].some(o=>o.value===old))E('profitProperty').value=old}
-  fillProfitProperties();
-  const propertyProfitDataBase=profitData;
-  profitData=function(){const d=propertyProfitDataBase(),selected=E('profitProperty')?.value||'all';if(selected!=='all')d.rows=d.rows.filter(r=>r.p.id===selected);return d};
-  const fiscalNav=document.querySelector('nav [data-tab="fiscal"]');if(fiscalNav)fiscalNav.remove();const fiscalTabIndex=TAB_ORDER.indexOf('fiscal');if(fiscalTabIndex>=0)TAB_ORDER.splice(fiscalTabIndex,1);
-  if(document.querySelector('section.on')?.id==='fiscal')activateTab('profit');
-
-  function v13VisibleExpenses(){const y=E('profitYear').value,m=E('profitMonth').value,p=E('profitProperty').value;return db.profitExpenses.filter(x=>(p==='all'||x.propertyId===p)&&v13ExpensePeriodValue(x,y,m)>0)}
-  function v13RenderExpenseList(){const box=E('profitExpenseList');if(!box)return;const xs=v13VisibleExpenses();box.innerHTML=xs.length?xs.map(x=>`<div class="card click-card" onclick="showProfitExpense('${x.id}')"><div class="row"><div><b>${safe(x.category||'Otro')} · ${safe(x.concept)}</b><div class="muted">${safe(getProp(x.propertyId)?.name||'')} · ${safe({monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',once:'Pago único'}[x.frequency]||x.frequency)}${x.alert?' · <span class="expense-alert-yes">Aviso activo</span>':''}</div></div><b>${money(x.amount)}</b></div><div class="detail-hint">Pulsa para ver la ficha</div>${viewer()?'':`<div class="icon-actions">${ownerIcon('✎','Editar',`openProfitExpense('${x.id}')`)}${ownerIcon('⌫','Eliminar',`deleteProfitExpense('${x.id}')`,'danger')}</div>`}</div>`).join(''):'<div class="card empty">No hay gastos para este periodo</div>';if(typeof applyDeviceMode==='function')applyDeviceMode()}
-  const v13RenderProfitBase=renderProfit;renderProfit=function(){fillProfitProperties();v13RenderProfitBase();v13RenderExpenseList()};window.renderProfit=renderProfit;E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;E('profitProperty').onchange=renderProfit;
-
-  /* Avisos de gastos configurados con Aviso=Sí, por importe completo y vencimiento. */
-  const v13RenderHomeBase=renderHome;renderHome=function(){v13RenderHomeBase();const box=E('alerts'),now=new Date(today()+'T12:00:00');let html=box.innerHTML==='<div class="empty">Sin avisos</div>'?'':box.innerHTML;db.profitExpenses.filter(x=>x.alert&&x.active!==false&&x.end).forEach(x=>{const due=x.end,days=Math.ceil((new Date(due+'T12:00:00')-now)/864e5),key=`profitExpense:${x.id}:${due}`;if(days<0||days>90||db.reviewedAlerts[key])return;html+=`<div class="item alert" onclick="db.reviewedAlerts['${key}']=true;localStorage.setItem(KEY,JSON.stringify(db));showProfitExpense('${x.id}');renderHome()">${safe(x.category||'Gasto')} · ${safe(x.concept)} · ${money(x.amount)} · vence el ${fmt(due)}<div class="muted">Pulsa para ver el gasto</div></div>`});box.innerHTML=html||'<div class="empty">Sin avisos</div>'};window.renderHome=renderHome;
-  renderAll();
-
-
-  /* V13.3: filtros, avisos, contratos futuros y orden manual */
-  const v133Style=document.createElement('style');
-  v133Style.textContent=`
-    #profit .profit-toolbar{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-    #profit .profit-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important}
-    #profit .profit-kpis>.card{grid-column:auto!important;grid-row:auto!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-right:1px solid #e8eef2!important;border-bottom:1px solid #e8eef2!important;border-top:0!important;padding:10px!important}
-    #profit .profit-kpis>.card:nth-child(2n){border-right:0!important}#profit .profit-kpis>.card:nth-child(n+3){border-bottom:0!important}#profit .profit-kpis>.card:last-child{grid-column:auto!important;grid-row:auto!important;border-right:0!important;border-top:0!important}
-    .drag-handle{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:10px;background:#edf3f7;color:#607789;display:grid;place-items:center;font-size:19px;font-weight:800;cursor:grab;touch-action:none;z-index:2;user-select:none}.drag-handle:active{cursor:grabbing}.reorder-card{position:relative;padding-right:48px!important}.reorder-card.dragging{opacity:.55;transform:scale(.985)}
-    @media(max-width:600px){#profit .profit-toolbar{grid-template-columns:1fr!important}}
-  `;document.head.appendChild(v133Style);
-
-  const toolbar133=E('profitYear')?.closest('.profit-toolbar');
-  if(toolbar133&&!E('profitDeductible')){const w=document.createElement('div');w.innerHTML='<label>Deducible</label><select id="profitDeductible"><option value="all">Todos</option><option value="yes">Sí</option><option value="no">No</option></select>';toolbar133.appendChild(w)}
-
-  db.profitExpenses.filter(x=>x.legacyFiscalId).forEach(x=>x.alert=false);
-  function deductibleMatches(x){const v=E('profitDeductible')?.value||'all';return v==='all'||(v==='yes'&&x.deductible===true)||(v==='no'&&x.deductible!==true)}
-  const v133ExpenseVisibleBase=v13VisibleExpenses;
-  v13VisibleExpenses=function(){return v133ExpenseVisibleBase().filter(deductibleMatches)};
-
-  /* Avisos: elimina los fiscales antiguos, conserva revisados verdes y excluye contratos futuros. */
-  const v133HomeBase=renderHome;
-  renderHome=function(){
-    v133HomeBase();const box=E('alerts');if(!box)return;
-    const current=monthNow();
-    [...box.querySelectorAll('.alert')].forEach(card=>{
-      const code=card.getAttribute('onclick')||'';
-      if(/openAlert\('expense'/.test(code)||/activateTab\('fiscal'/.test(code)){card.remove();return}
-      const pm=code.match(/openAlert\('payment','([^']+)'/);
-      if(pm){const c=con(pm[1]);if(!c||c.start&&c.start.slice(0,7)>current||c.end&&c.end.slice(0,7)<current)card.remove()}
-      if(/profitExpense:/.test(code))card.remove();
-    });
-    const now=new Date(today()+'T12:00:00');
-    db.profitExpenses.filter(x=>x.alert&&x.active!==false&&!x.legacyFiscalId&&x.end).forEach(x=>{
-      const due=x.end,days=Math.ceil((new Date(due+'T12:00:00')-now)/864e5);if(days<0||days>90)return;
-      const key=`profitExpense:${x.id}:${due}`,reviewed=!!db.reviewedAlerts[key],card=document.createElement('div');
-      card.className='item alert'+(reviewed?' reviewed':'');
-      card.innerHTML=`${safe(x.category||'Gasto')} · ${safe(x.concept)} · ${safe(getProp(x.propertyId)?.name||'Piso sin nombre')} · ${money(x.amount)} · vence el ${fmt(due)}<div class="muted">Pulsa para ver el gasto y marcar el aviso como revisado</div>`;
-      card.onclick=()=>{db.reviewedAlerts[key]=true;localStorage.setItem(KEY,JSON.stringify(db));showProfitExpense(x.id);renderHome()};box.appendChild(card);
-    });
-    [...box.querySelectorAll('.empty')].forEach(x=>x.remove());
-    if(!box.querySelector('.alert'))box.innerHTML='<div class="empty">Sin avisos</div>';
-  };window.renderHome=renderHome;
-
-  /* Orden manual por arrastre, guardado dentro de los propios arrays y sincronizado. */
-  function moveRecord(kind,id,beforeId){const a=db[kind];if(!Array.isArray(a))return;const from=a.findIndex(x=>String(x.id)===String(id));if(from<0)return;const [item]=a.splice(from,1);let to=beforeId?a.findIndex(x=>String(x.id)===String(beforeId)):a.length;if(to<0)to=a.length;a.splice(to,0,item);localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('mininos-local-updated',new Date().toISOString());scheduleAutoUpload()}
-  function decorateOrder(containerId,kind,idFromCard){const box=E(containerId);if(!box)return;[...box.children].filter(c=>c.classList.contains('card')&&!c.classList.contains('empty')).forEach(card=>{const id=idFromCard(card);if(!id)return;card.dataset.orderId=id;card.dataset.orderKind=kind;card.classList.add('reorder-card');if(!card.querySelector('.drag-handle')){const h=document.createElement('span');h.className='drag-handle';h.textContent='↕';h.title='Mantén pulsado y arrastra para ordenar';h.onpointerdown=e=>startReorder(e,card,box);h.onclick=e=>{e.preventDefault();e.stopPropagation()};card.appendChild(h)}})}
-  let dragState=null;
-  function startReorder(e,card,box){
-    if(viewer()||dragState)return;e.preventDefault();e.stopPropagation();
-    const rect=card.getBoundingClientRect(),placeholder=document.createElement('div');
-    placeholder.className='reorder-placeholder';placeholder.style.height=rect.height+'px';
-    card.after(placeholder);
-    const original={parent:box,next:placeholder,style:card.getAttribute('style')||''};
-    card.classList.add('reorder-floating');
-    Object.assign(card.style,{position:'fixed',zIndex:'12000',width:rect.width+'px',height:rect.height+'px',left:rect.left+'px',top:rect.top+'px',margin:'0',pointerEvents:'none'});
-    document.body.appendChild(card);
-    dragState={card,box,placeholder,offsetY:e.clientY-rect.top,original};
-    e.currentTarget.setPointerCapture?.(e.pointerId);document.body.classList.add('reordering-cards');
-    document.addEventListener('pointermove',reorderMove,{passive:false});
-    document.addEventListener('pointerup',reorderEnd,{once:true});document.addEventListener('pointercancel',reorderEnd,{once:true});
-  }
-  function reorderMove(e){
-    if(!dragState)return;e.preventDefault();
-    const {card,box,placeholder,offsetY}=dragState,boxRect=box.getBoundingClientRect();
-    card.style.top=Math.max(8,Math.min(innerHeight-card.offsetHeight-8,e.clientY-offsetY))+'px';card.style.left=boxRect.left+'px';
-    const cards=[...box.children].filter(x=>x.classList.contains('reorder-card'));
-    const target=cards.find(x=>e.clientY<x.getBoundingClientRect().top+x.getBoundingClientRect().height/2);
-    target?box.insertBefore(placeholder,target):box.appendChild(placeholder);
-    const edge=70;if(e.clientY<edge)scrollBy({top:-12,behavior:'auto'});else if(e.clientY>innerHeight-edge)scrollBy({top:12,behavior:'auto'});
-  }
-  function reorderEnd(){
-    if(!dragState)return;
-    const {card,box,placeholder,original}=dragState,next=placeholder.nextElementSibling?.dataset.orderId||'';
-    box.insertBefore(card,placeholder);placeholder.remove();card.classList.remove('reorder-floating');
-    if(original.style)card.setAttribute('style',original.style);else card.removeAttribute('style');
-    document.body.classList.remove('reordering-cards');dragState=null;document.removeEventListener('pointermove',reorderMove);
-    moveRecord(card.dataset.orderKind,card.dataset.orderId,next);renderAll();
-  }
-  const idFrom=(name,rx)=>card=>((card.getAttribute('onclick')||'').match(rx)||[])[1]||'';
-  function decorateAllOrders(){
-    decorateOrder('propertyList','properties',idFrom('property',/showProperty\('([^']+)'\)/));
-    decorateOrder('contractList','contracts',idFrom('contract',/showContract\('([^']+)'\)/));
-    decorateOrder('mortgageList','mortgages',idFrom('mortgage',/showMortgage\('([^']+)'\)/));
-    decorateOrder('profitExpenseList','profitExpenses',idFrom('expense',/showProfitExpense\('([^']+)'\)/));
-    decorateOrder('profitIncomeList','profitIncomes',idFrom('income',/showProfitIncome\('([^']+)'\)/));
-  }
-  const v133ProfitBase=renderProfit;renderProfit=function(){v133ProfitBase();decorateAllOrders()};window.renderProfit=renderProfit;
-  const v133AllBase=renderAll;renderAll=function(){v133AllBase();decorateAllOrders()};
-  E('profitDeductible').onchange=renderProfit;E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;if(E('profitProperty'))E('profitProperty').onchange=renderProfit;
-  renderAll();
-
-
-  /* V13.4: las tablas resumen respetan el orden manual */
-  function syncProfitPropertyOrder(){
-    const body=E('profitProperties')?.querySelector('tbody');
-    if(!body)return;
-    const rows=[...body.rows],total=rows.find(tr=>tr.cells[0]?.tagName==='TH');
-    const dataRows=rows.filter(tr=>tr.cells.length===5&&tr.cells[0]?.tagName==='TD');
-    const byProperty=new Map(dataRows.map(tr=>[tr.cells[0]?.textContent.trim(),tr]));
-    db.properties.forEach(p=>{const tr=byProperty.get(String(p.name).trim());if(tr)body.insertBefore(tr,total||null)});
-    if(total)body.appendChild(total);
-  }
-  function syncMortgageBriefOrder(){
-    const body=E('mortgageBrief')?.querySelector('tbody');
-    if(!body)return;
-    const rows=[...body.rows],total=rows.find(tr=>tr.cells[0]?.tagName==='TH');
-    const dataRows=rows.filter(tr=>tr.cells.length>=2&&tr.cells[0]?.tagName==='TD');
-    const used=new Set();
-    db.mortgages.forEach(m=>{
-      const property=String(prop(m.propertyId)?.name||'').trim(),bank=String(m.bank||'').trim();
-      const tr=dataRows.find(row=>!used.has(row)&&row.cells[0]?.textContent.trim()===property&&row.cells[1]?.textContent.trim()===bank);
-      if(tr){used.add(tr);body.insertBefore(tr,total||null)}
-    });
-    if(total)body.appendChild(total);
-  }
-  const v134ProfitBase=renderProfit;
-  renderProfit=function(){v134ProfitBase();syncProfitPropertyOrder()};
-  window.renderProfit=renderProfit;
-  const v134HomeBase=renderHome;
-  renderHome=function(){v134HomeBase();syncMortgageBriefOrder()};
-  window.renderHome=renderHome;
-  const v134AllBase=renderAll;
-  renderAll=function(){v134AllBase();syncProfitPropertyOrder();syncMortgageBriefOrder()};
-  renderAll();
-
-
-  /* V13.5B: rediseño moderno desde la base funcional validada */
-  const modernStyle=document.createElement('style');
-  modernStyle.textContent=`
-    :root{--ui-line:#e2e9ee;--ui-soft:#f5f8fa;--ui-ink:#13283a;--ui-blue:#0f6f8c}
-    .detail-hint{display:none!important}
-    #propertyList .card,#contractList .card,#paymentList .card,#mortgageList .card,#profitExpenseList .card,#profitIncomeList .card{padding:10px 46px 10px 11px!important;margin-bottom:8px!important;border:1px solid var(--ui-line)!important;border-radius:15px!important;box-shadow:0 4px 14px #17324d0c!important;background:#fff!important;position:relative}
-    .modern-line{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;gap:9px;min-height:38px}
-    .modern-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--ui-blue);background:linear-gradient(135deg,#e3f3f7,#edf0ff)}
-    .modern-icon svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-    .modern-copy{min-width:0}.modern-title{font-size:14px;font-weight:800;color:var(--ui-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.modern-meta{font-size:11px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .modern-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.modern-tag{font-size:9px;font-weight:800;line-height:1;border-radius:99px;padding:4px 6px;background:#edf3f7;color:#466173}.modern-tag.ok{background:#e7f8ef;color:#087a49}.modern-tag.warn{background:#fff1d8;color:#9b5700}.modern-tag.bad{background:#ffebe9;color:#b42318}
-    .modern-value{text-align:right;font-size:13px;font-weight:800;white-space:nowrap;color:var(--ui-ink)}.modern-value small{display:block;font-size:9px;font-weight:600;color:var(--mut);margin-top:2px}
-    .modern-actions{display:flex;align-items:center;gap:3px;margin:0!important;padding:0!important;border:0!important}.modern-actions .icon-btn{width:28px!important;height:28px!important;border-radius:9px!important;margin:0!important;padding:0!important;font-size:15px!important;box-shadow:none!important}
-    .modern-check{width:22px!important;height:22px!important;margin:0!important;accent-color:var(--ok)}
-    .drag-handle{top:50%!important;right:8px!important;transform:translateY(-50%)!important;width:27px!important;height:30px!important;border-radius:8px!important;background:transparent!important;color:#8a9aa7!important;font-size:0!important}.drag-handle:after{content:'⠿';font-size:17px}.reorder-card{padding-right:46px!important}
-    #detailModal{padding:0!important;border-radius:21px!important;overflow:hidden!important;background:#fff!important}#detailModal .detail-title{padding:14px 16px 12px;background:linear-gradient(135deg,#eff8fa,#f1f3ff);border-bottom:1px solid var(--ui-line)}#detailModal .detail-title .bubble{width:38px;height:38px;border-radius:12px;font-size:19px}#detailModal #detailTitle{font-size:17px!important}#detailModal #detailSubtitle{font-size:10px!important;margin-top:2px}#detailModal #detailBody{padding:11px 14px 3px}#detailModal .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0!important}#detailModal .detail-cell{padding:8px 9px!important;border-radius:10px!important;background:#f7f9fb!important;border-color:#e5ebef!important}#detailModal .detail-cell span{font-size:10px!important;margin-bottom:2px!important}#detailModal .detail-cell b{font-size:12px!important}#detailModal .detail-wide{grid-column:1/-1!important}#detailModal #detailActions{padding:10px 14px 13px;margin:0;border-top:1px solid var(--ui-line);background:#fff;position:sticky;bottom:0}#detailModal #detailActions button{padding:8px 10px;border-radius:9px}#detailModal #detailActions .icon-btn{width:34px;height:34px;padding:0}
-    #alerts .alert{padding:9px 11px!important;margin-bottom:6px!important;font-size:12px!important}#alerts .alert .muted{display:none!important}
-    @media(max-width:520px){.modern-line{grid-template-columns:33px minmax(0,1fr) auto auto;gap:6px}.modern-icon{width:33px;height:33px}.modern-value{font-size:11px}.modern-actions{gap:1px}.modern-actions .icon-btn{width:26px!important;height:26px!important;font-size:14px!important}#detailModal .detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-  `;document.head.appendChild(modernStyle);
-  const modernIcons={property:'<svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5"/></svg>',contract:'<svg viewBox="0 0 24 24"><path d="M6 3h9l3 3v18H6zM15 3v4h4M9 11h6M9 15h6"/></svg>',payment:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>',mortgage:'<svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v9M9 10v9M15 10v9M19 10v9M3 20h18"/></svg>',expense:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/></svg>',income:'<svg viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 6-8M15 7h5v5"/></svg>'};
-  const tag=(text,kind='')=>`<span class="modern-tag ${kind}">${safe(text)}</span>`;
-  const actions=(edit,remove,extra='')=>viewer()?'':`<div class="modern-actions">${extra}${remove?ownerIcon('⌫','Eliminar',remove,'danger'):''}</div>`;
-  const card=(onclick,icon,title,meta,value,sub,tags,acts)=>`<div class="card click-card" onclick="${onclick}"><div class="modern-line"><div class="modern-icon">${modernIcons[icon]}</div><div class="modern-copy"><div class="modern-title">${safe(title)}</div><div class="modern-meta">${meta}</div>${tags?`<div class="modern-tags">${tags}</div>`:''}</div><div class="modern-value">${value}<small>${safe(sub||'')}</small></div>${acts||'<div></div>'}</div></div>`;
-  function modernProperties(){E('propertyList').innerHTML=db.properties.length?db.properties.map(x=>card(`showProperty('${x.id}')`,'property',x.name,safe(x.address),money(x.value),'Valor actual','',actions(`openProperty('${x.id}')`,`del('properties','${x.id}')`))).join(''):'<div class="card empty">Añade tu primer piso</div>'}
-  function modernContracts(){E('contractList').innerHTML=db.contracts.length?db.contracts.map(x=>{const future=x.start&&x.start>today(),ended=x.end&&x.end<today(),state=future?tag('Próximo','warn'):ended?tag('Finalizado'):tag('Activo','ok');return card(`showContract('${x.id}')`,'contract',getProp(x.propertyId)?.name||'Contrato',`${safe(x.tenant)} · ${fmt(x.start)} a ${fmt(x.end)}`,money(x.rent)+'/mes','',state,actions(`openContract('${x.id}')`,`del('contracts','${x.id}')`))}).join(''):'<div class="card empty">No hay contratos</div>'}
-  function modernPayments(){refreshPaymentFilters();const p=E('paymentPropertyFilter').value,m=E('paymentMonthFilter').value,active=db.contracts.filter(c=>(p==='all'||c.propertyId===p)&&(!c.start||c.start.slice(0,7)<=m)&&(!c.end||c.end.slice(0,7)>=m)),received=active.reduce((a,c)=>a+(db.payments.find(x=>x.contractId===c.id&&x.month===m)?.amount||0),0),expected=active.reduce((a,c)=>a+(+c.rent||0),0);E('paymentFilterTotals').innerHTML=`Cobrado: <b>${money(received)}</b> · Pendiente: <b>${money(Math.max(0,expected-received))}</b>`;E('paymentList').innerHTML=active.length?active.map(c=>{const x=db.payments.find(v=>v.contractId===c.id&&v.month===m),paid=!!x,onclick=paid?`showPayment('${x.id}')`:'';return `<div class="card ${paid?'click-card':''}" ${onclick?`onclick="${onclick}"`:''}><div class="modern-line"><div class="modern-icon">${modernIcons.payment}</div><div class="modern-copy"><div class="modern-title">${safe(getProp(c.propertyId)?.name||'')}</div><div class="modern-meta">${safe(c.tenant)}${c.rentBank?' · '+safe(c.rentBank):''}</div><div class="modern-tags">${tag(paid?'Cobrado':'Pendiente',paid?'ok':'warn')}${paid?tag(fmt(x.date)):tag('Día '+(c.dueDay||''))}</div></div><div class="modern-value">${money(paid?x.amount:c.rent)}<small>${paid?safe(x.method||'Transferencia'):'Importe esperado'}</small></div><div class="payment-actions-v169"><span class="payment-buttons-v169">${paid?`<button class="icon-btn primary payment-pdf-v169" title="Comprobante PDF" onclick="event.stopPropagation();receipt(db.payments.find(v=>v.id==='${x.id}'))">▧</button>`:''}${paid&&!viewer()?ownerIcon('⌫','Eliminar',`toggleMonthlyPayment('${c.id}','${m}')`,'danger'):''}</span><span class="payment-check-slot-v169"><input class="modern-check" type="checkbox" ${paid?'checked':''} onclick="event.stopPropagation()" onchange="toggleMonthlyPayment('${c.id}','${m}')"></span></div></div></div>`}).join(''):'<div class="card empty">No hay contratos activos con estos filtros</div>';if(typeof applyDeviceMode==='function')applyDeviceMode()}
-  function modernMortgages(){E('mortgageList').innerHTML=db.mortgages.length?db.mortgages.map(x=>{const r=currentLoanRow(x),future=futureMortgagePayment(x),extra=`<button class="icon-btn primary" title="Ver amortización" onclick="event.stopPropagation();showAmort('${x.id}')">▤</button>`;return `<div class="card click-card mortgage-card-v155" onclick="showMortgage('${x.id}')"><div class="modern-line mortgage-line-v155"><div class="modern-icon">${modernIcons.mortgage}</div><div class="modern-copy"><div class="modern-title">${safe(getProp(x.propertyId)?.name||'Hipoteca')}</div><div class="modern-meta">${safe(x.bank)} · ${safe(mortgageRateLabel(x))}</div><div class="modern-tags">${tag(remainingText(x))}</div></div><div class="mortgage-numbers-v155"><strong>${money(balanceAt(x))}</strong><small><span>Actual ${money(r.payment)}</span><span>Futura ${money(future)}</span></small></div>${actions(`openMortgage('${x.id}')`,`del('mortgages','${x.id}')`,extra)}</div></div>`}).join(''):'<div class="card empty">No hay hipotecas</div>'}
-  function modernProfitLists(){const y=E('profitYear').value,m=E('profitMonth').value,p=E('profitProperty').value,dx=E('profitDeductible')?.value||'all',xs=db.profitExpenses.filter(x=>(p==='all'||x.propertyId===p)&&v13ExpensePeriodValue(x,y,m)>0&&(dx==='all'||dx==='yes'&&x.deductible===true||dx==='no'&&x.deductible!==true));E('profitExpenseList').innerHTML=xs.length?xs.map(x=>card(`showProfitExpense('${x.id}')`,'expense',x.concept,`${safe(x.category||'Otro')} · ${safe(getProp(x.propertyId)?.name||'')}`,money(x.amount),({monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',once:'Pago único'}[x.frequency]||''),tag(x.deductible?'Deducible':'No deducible',x.deductible?'ok':''),actions(`openProfitExpense('${x.id}')`,`deleteProfitExpense('${x.id}')`))).join(''):'<div class="card empty">No hay gastos para este periodo</div>';const ib=E('profitIncomeList'),ins=db.profitIncomes.filter(x=>(p==='all'||x.propertyId===p)&&paFreqValue(x,y,m)>0);if(ib)ib.innerHTML=ins.length?ins.map(x=>card(`showProfitIncome('${x.id}')`,'income',x.concept,`${safe(x.category||'Otro ingreso')} · ${safe(getProp(x.propertyId)?.name||'')}`,money(x.amount),({monthly:'Mensual',quarterly:'Trimestral',semiannual:'Semestral',annual:'Anual',once:'Ingreso único'}[x.frequency]||''),tag('Ingreso','ok'),actions(`openProfitIncome('${x.id}')`,`deleteProfitIncome('${x.id}')`))).join(''):'<div class="card empty">No hay otros ingresos para este periodo</div>'}
-  renderProperties=modernProperties;renderContracts=modernContracts;renderPayments=modernPayments;renderMortgages=modernMortgages;
-  const modernProfitBase=renderProfit;renderProfit=function(){modernProfitBase();modernProfitLists();decorateAllOrders();syncProfitPropertyOrder()};window.renderProfit=renderProfit;
-  const modernAllBase=renderAll;renderAll=function(){modernAllBase();modernProperties();modernContracts();modernPayments();modernMortgages();modernProfitLists();decorateAllOrders();syncProfitPropertyOrder();syncMortgageBriefOrder();setTimeout(applyDeviceMode,0)};
-  E('paymentPropertyFilter').onchange=modernPayments;E('paymentMonthFilter').onchange=modernPayments;E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;E('profitProperty').onchange=renderProfit;if(E('profitDeductible'))E('profitDeductible').onchange=renderProfit;
-  renderAll();
-
-
-  /* V62.1: tres ajustes finales sobre la funcionalidad de V62 */
-  const v621Style=document.createElement('style');
-  v621Style.textContent=`
-    /* 1. Tick de Cobros un poco mas a la derecha, sin alterar la tarjeta */
-    #paymentList .modern-actions{transform:translateX(14px)!important}
-    /* 2. Cinco KPI de Inicio mas compactos */
-    #metrics{gap:7px!important}
-    #metrics .card{padding:9px 10px!important;margin-bottom:0!important;border-radius:14px!important}
-    #metrics .metric b{font-size:14px!important;line-height:1.15!important;margin-top:2px!important}
-    #metrics .muted{font-size:10px!important;line-height:1.15!important}
-    /* Se conserva exactamente el aspecto cerrado de los filtros de V62 */
-    #profit .profit-toolbar{display:grid!important;grid-template-columns:1fr!important;gap:6px!important}
-    #profit .profit-toolbar>div{display:grid!important;grid-template-columns:88px minmax(0,1fr)!important;align-items:center!important;gap:8px!important}
-    #profit .profit-toolbar label{margin:0!important;font-size:12px!important;font-weight:700!important}
-    /* Lista abierta personalizada, compacta y controlada por la app */
-    .v621-select-button{width:100%;padding:7px 34px 7px 10px;min-height:34px;border:1px solid #ccd6dd;border-radius:9px;background:#fff;color:var(--txt);font:inherit;text-align:left;position:relative;box-shadow:none}
-    .v621-select-button:after{content:'⌄';position:absolute;right:10px;color:var(--mut)}
-    .v621-select-menu{position:fixed;z-index:9999;width:min(250px,calc(100vw - 28px));max-height:min(520px,calc(100vh - 16px));overflow:auto;padding:3px;background:#fff;border:1px solid #dbe4ea;border-radius:13px;box-shadow:0 18px 48px #102a4340}
-    .v621-select-option{display:block;width:100%;padding:5px 9px;border:0;border-radius:8px;background:#fff;color:var(--txt);font:500 12px system-ui;text-align:left;box-shadow:none}
-    .v621-select-option.selected{background:#e8f4f8;color:#0f6f8c;font-weight:800}
-    #profitProperties .profit-source{display:none!important}
-  `;
-  document.head.appendChild(v621Style);
-
-  /* Mantiene la correccion funcional de V62: no computar hipotecas antes de iniciarse. */
-  function v621MortgageCost(m,year,month){
-    const start=(m.start||'').slice(0,7);if(!start)return 0;
-    const payment=Number(currentLoanRow(m).payment)||0;
-    if(month!=='all')return start<=`${year}-${month}`?payment:0;
-    const sy=Number(start.slice(0,4)),sm=Number(start.slice(5,7)),y=Number(year);
-    if(sy>y)return 0;
-    return payment*(sy<y?12:Math.max(0,13-sm));
-  }
-  const v621ProfitDataBase=profitData;
-  profitData=function(){
-    const d=v621ProfitDataBase();
-    d.rows.forEach(r=>{
-      const corrected=db.mortgages.filter(m=>m.propertyId===r.p.id).reduce((a,m)=>a+v621MortgageCost(m,d.year,d.month),0);
-      r.profit+=r.mortgages-corrected;r.mortgages=corrected;
-    });
-    return d;
-  };
-
-  let v621OpenMenu=null;
-  function v621CloseMenu(){v621OpenMenu?.remove();v621OpenMenu=null}
-  function v621UpgradeSelect(select){
-    if(!select||select.dataset.v621==='1')return;
-    select.dataset.v621='1';select.style.display='none';
-    const button=document.createElement('button');button.type='button';button.className='v621-select-button';
-    const sync=()=>button.textContent=select.selectedOptions[0]?.textContent||'';sync();
-    button.onclick=e=>{
-      e.preventDefault();e.stopPropagation();v621CloseMenu();
-      const rect=button.getBoundingClientRect();
-      const menu=document.createElement('div');menu.className='v621-select-menu';v621OpenMenu=menu;
-      [...select.options].forEach(option=>{const item=document.createElement('button');item.type='button';item.className='v621-select-option'+(option.selected?' selected':'');item.textContent=option.textContent;item.onclick=ev=>{ev.preventDefault();ev.stopPropagation();select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync();v621CloseMenu()};menu.appendChild(item)});
-      document.body.appendChild(menu);
-      const h=menu.offsetHeight,w=menu.offsetWidth;
-      menu.style.left=Math.max(14,Math.min(rect.left,innerWidth-w-14))+'px';
-      menu.style.top=(rect.bottom+h+8<innerHeight?rect.bottom+5:Math.max(8,rect.top-h-5))+'px';
-    };
-    select.after(button);
-    new MutationObserver(sync).observe(select,{childList:true,subtree:true,attributes:true});
-  }
-  function v621UpgradeFilters(){['profitYear','profitMonth','profitProperty','profitDeductible'].forEach(id=>v621UpgradeSelect(E(id)))}
-  document.addEventListener('click',v621CloseMenu);window.addEventListener('resize',v621CloseMenu);
-  function v621Cleanup(){E('profitProperties')?.querySelector('.profit-source')?.remove();v621UpgradeFilters()}
-  const v621RenderProfitBase=renderProfit;
-  renderProfit=function(){v621RenderProfitBase();v621Cleanup()};window.renderProfit=renderProfit;
-  const v621RenderAllBase=renderAll;
-  renderAll=function(){v621RenderAllBase();v621Cleanup()};
-  E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;E('profitProperty').onchange=renderProfit;if(E('profitDeductible'))E('profitDeductible').onchange=renderProfit;
-  renderAll();
-
-  /* Correccion integrada: periodos reales en Rentabilidad */
-  function rentYm(value){return String(value||'').slice(0,7)}
-  function rentMonthsBetween(start,end,year,month){
-    const periodStart=month==='all'?`${year}-01`:`${year}-${month}`;
-    const periodEnd=month==='all'?`${year}-12`:`${year}-${month}`;
-    const first=start&&start>periodStart?start:periodStart;
-    const last=end&&end<periodEnd?end:periodEnd;
-    if(first>last)return 0;
-    const [fy,fm]=first.split('-').map(Number),[ly,lm]=last.split('-').map(Number);
-    return (ly-fy)*12+lm-fm+1;
-  }
-  function rentContractValue(c,year,month){
-    return (Number(c.rent)||0)*rentMonthsBetween(rentYm(c.start),rentYm(c.end),year,month);
-  }
-  function rentFixedValues(p,year,month){
-    const months=rentMonthsBetween(rentYm(p.purchaseDate),'',year,month);
-    return {months,community:(Number(p.community)||0)*months,ibi:(Number(p.ibi)||0)*months/12,waste:(Number(p.wasteTax)||0)*months/12};
-  }
-  const rentProfitDataBase=profitData;
-  profitData=function(){
-    const d=rentProfitDataBase();
-    d.rows.forEach(r=>{
-      const contractIncome=db.contracts.filter(c=>c.propertyId===r.p.id).reduce((a,c)=>a+rentContractValue(c,d.year,d.month),0);
-      const extraIncome=(db.profitIncomes||[]).filter(x=>x.propertyId===r.p.id).reduce((a,x)=>a+paFreqValue(x,d.year,d.month),0);
-      const fixed=rentFixedValues(r.p,d.year,d.month);
-      r.income=contractIncome+extraIncome;
-      r.fixed=fixed.community+fixed.ibi+fixed.waste;
-      r.profit=r.income-r.fixed-r.manual-r.mortgages;
-    });
-    return d;
-  };
-  paLines=function(r,d){
-    const out=[],add=(n,v)=>{if(Math.abs(v)>.005)out.push(`<div class="profit-line"><span>${safe(n)}</span><b>${money(v)}</b></div>`)};
-    const fixed=rentFixedValues(r.p,d.year,d.month);
-    add('Comunidad',fixed.community);add('IBI',fixed.ibi);add('Tasa de basura',fixed.waste);
-    db.profitExpenses.filter(x=>x.propertyId===r.p.id&&!v103AnnualTax(x)).forEach(x=>add(`${x.category||'Otro'} · ${x.concept}`,v13ExpensePeriodValue(x,d.year,d.month)));
-    return out.join('')||'<span class="muted">No hay gastos para este periodo.</span>';
-  };
-
-
-  /* V14 DEFINITIVA: capital propio y dos rentabilidades */
-  const v14Pct=n=>Number.isFinite(n)?new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' %':'—';
-
-  const v14OpenPropertyBase=openProperty;
-  openProperty=function(id=''){
-    v14OpenPropertyBase(id);
-    const x=prop(id)||{},purchase=E('fPurchase');
-    if(purchase&&!E('fOwnCapital')){
-      const label=document.createElement('label');label.textContent='Capital propio desembolsado (€)';
-      const input=document.createElement('input');input.id='fOwnCapital';input.type='number';input.min='0';input.step='.01';input.value=Number(x.ownCapital)||0;
-      purchase.insertAdjacentElement('afterend',input);input.insertAdjacentElement('beforebegin',label);
-    }
-    const form=E('form'),submitBase=form.onsubmit;
-    form.onsubmit=e=>{
-      const own=Number(E('fOwnCapital')?.value)||0;
-      submitBase.call(form,e);
-      const saved=id?prop(id):db.properties.at(-1);
-      if(saved){saved.ownCapital=own;localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('mininos-local-updated',new Date().toISOString());scheduleAutoUpload();renderAll()}
-    };
-  };window.openProperty=openProperty;
-
-  const v14ShowPropertyBase=showProperty;
-  showProperty=function(id){v14ShowPropertyBase(id);const x=prop(id),grid=E('detailBody')?.querySelector('.detail-grid');if(x&&grid){const cell=document.createElement('div');cell.className='detail-cell';cell.innerHTML='<span>Capital propio desembolsado</span><b>'+money(Number(x.ownCapital)||0)+'</b>';grid.appendChild(cell)}};window.showProperty=showProperty;
-
-  function v14AmortizedCapital(m,year,month){
-    const start=(m.start||'').slice(0,7);if(!start)return 0;
-    const calc=loan(m),list=month==='all'?Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')):[month];
-    return list.reduce((sum,mo)=>{const point=`${year}-${mo}`;if(point<start)return sum;const a=new Date(m.start+'T12:00:00'),b=new Date(point+'-01T12:00:00'),i=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();return sum+(i>=0&&i<calc.rows.length?(Number(calc.rows[i]?.capital)||0):0)},0);
-  }
-
-  const v14ProfitDataBase=profitData;
-  function v14MonthList(year){return Array.from({length:12},(_,i)=>`${year}-${String(i+1).padStart(2,'0')}`)}
-  function v14ProjectedIncome(propertyId,year){
-    const values=v14MonthList(year).map(point=>db.contracts.filter(c=>c.propertyId===propertyId&&(!c.start||c.start.slice(0,7)<=point)&&(!c.end||c.end.slice(0,7)>=point)).reduce((a,c)=>a+(Number(c.rent)||0),0));
-    const occupied=values.filter(v=>v>0);
-    const rent=occupied.length?occupied.reduce((a,v)=>a+v,0)/occupied.length*12:0;
-    const extra=(db.profitIncomes||[]).filter(x=>x.propertyId===propertyId).reduce((a,x)=>{const n=Number(x.amount)||0;return a+(x.frequency==='monthly'?n*12:x.frequency==='quarterly'?n*4:x.frequency==='semiannual'?n*2:x.frequency==='annual'?n:((x.date||'').startsWith(year)?n:0))},0);
-    return {rent,extra,total:rent+extra,occupiedMonths:occupied.length};
-  }
-  function v14ProjectedManual(propertyId,year){
-    return (db.profitExpenses||[]).filter(x=>x.propertyId===propertyId&&x.active!==false&&!v103AnnualTax(x)).reduce((a,x)=>{const n=Number(x.amount)||0;return a+(x.frequency==='monthly'?n*12:x.frequency==='quarterly'?n*4:x.frequency==='semiannual'?n*2:x.frequency==='annual'?n:((x.date||'').startsWith(year)?n:0))},0);
-  }
-  function v14ProjectedMortgage(propertyId,year){
-    return db.mortgages.filter(m=>m.propertyId===propertyId&&(m.start||'').slice(0,4)<=year).reduce((a,m)=>a+(Number(currentLoanRow(m).payment)||0)*12,0);
-  }
-  function v14ProjectedAmortized(propertyId,year){
-    return db.mortgages.filter(m=>m.propertyId===propertyId).reduce((a,m)=>{const vals=v14MonthList(year).map(point=>{const start=(m.start||'').slice(0,7);if(!start||point<start)return 0;const d0=new Date(m.start+'T12:00:00'),d1=new Date(point+'-01T12:00:00'),i=(d1.getFullYear()-d0.getFullYear())*12+d1.getMonth()-d0.getMonth(),calc=loan(m);return i>=0&&i<calc.rows.length?(Number(calc.rows[i]?.capital)||0):0}).filter(v=>v>0);return a+(vals.length?vals.reduce((x,v)=>x+v,0)/vals.length*12:0)},0);
-  }
-  profitData=function(){const d=v14ProfitDataBase();d.rows.forEach(r=>{
-    r.ownCapital=Number(r.p.ownCapital)||0;
-    r.capitalAmortized=db.mortgages.filter(m=>m.propertyId===r.p.id).reduce((a,m)=>a+v14AmortizedCapital(m,d.year,d.month),0);
-    const income=v14ProjectedIncome(r.p.id,d.year),fixed=(Number(r.p.community)||0)*12+(Number(r.p.ibi)||0)+(Number(r.p.wasteTax)||0),manual=v14ProjectedManual(r.p.id,d.year),mortgage=v14ProjectedMortgage(r.p.id,d.year),amortized=v14ProjectedAmortized(r.p.id,d.year);
-    r.returnProjection={income:income.total,rent:income.rent,extra:income.extra,occupiedMonths:income.occupiedMonths,fixed,manual,mortgage,amortized,profit:income.total-fixed-manual-mortgage};
-    r.cashReturn=r.ownCapital>0?r.returnProjection.profit/r.ownCapital*100:NaN;
-    r.economicReturn=r.ownCapital>0?(r.returnProjection.profit+r.returnProjection.amortized)/r.ownCapital*100:NaN;
-  });return d};
-
-  function v14GeneralData(r){
-    const annualRent=Number(r.returnProjection?.rent)||0;
-    const initialMortgage=db.mortgages.filter(m=>m.propertyId===r.p.id).reduce((a,m)=>a+(Number(m.principal)||0),0);
-    const ownCapital=Number(r.p.ownCapital)||0;
-    const base=initialMortgage+ownCapital;
-    return {annualRent,initialMortgage,ownCapital,base,percentage:base>0?annualRent/base*100:NaN};
-  }
-  function v14Table(){
-    const d=profitData(),box=E('profitProperties');if(!box)return;
-    const t=d.rows.reduce((a,r)=>({income:a.income+r.income,cost:a.cost+r.fixed+r.manual,mortgage:a.mortgage+r.mortgages,profit:a.profit+r.profit,own:a.own+r.ownCapital,amort:a.amort+r.capitalAmortized}),{income:0,cost:0,mortgage:0,profit:0,own:0,amort:0});
-    const eligible=d.rows.filter(r=>r.ownCapital>0);
-    const returnTotals=eligible.reduce((a,r)=>({profit:a.profit+r.returnProjection.profit,own:a.own+r.ownCapital,amort:a.amort+r.returnProjection.amortized}),{profit:0,own:0,amort:0});
-    const cash=returnTotals.own>0?returnTotals.profit/returnTotals.own*100:NaN,econ=returnTotals.own>0?(returnTotals.profit+returnTotals.amort)/returnTotals.own*100:NaN;
-    const generalTotals=d.rows.reduce((a,r)=>{const g=v14GeneralData(r);if(g.base>0){a.rent+=g.annualRent;a.base+=g.base}return a},{rent:0,base:0});
-    const generalTotal=generalTotals.base>0?generalTotals.rent/generalTotals.base*100:NaN;
-    box.innerHTML=`<div class="card"><h3>Beneficio por inmueble</h3><div class="scroll"><table class="profit-table v14-table"><thead><tr><th>Inmueble</th><th>Ingresos</th><th>Gastos</th><th>Hipoteca</th><th>Beneficio</th><th>Rent. caja</th><th>Rent. + amort.</th><th>Rent. general</th></tr></thead><tbody>${d.rows.map(r=>{const g=v14GeneralData(r);return `<tr><td title="${safe(r.p.name)}"><b>${safe(r.p.name)}</b></td><td>${money(r.income)}</td><td><button type="button" class="oscar-expense-detail" data-expense-property="${safe(r.p.id)}">${money(r.fixed+r.manual)} ⓘ</button></td><td>${money(r.mortgages)}</td><td class="${r.profit>=0?'positive':'negative'}"><b>${money(r.profit)}</b></td><td><button type="button" class="v14-return-detail ${r.cashReturn>=0?'positive':'negative'}" onclick="event.stopPropagation();v14ShowReturnDetail('${r.p.id}','cash')"><b>${v14Pct(r.cashReturn)} ⓘ</b></button></td><td><button type="button" class="v14-return-detail ${r.economicReturn>=0?'positive':'negative'}" onclick="event.stopPropagation();v14ShowReturnDetail('${r.p.id}','economic')"><b>${v14Pct(r.economicReturn)} ⓘ</b></button></td><td><button type="button" class="v14-return-detail ${g.percentage>=0?'positive':'negative'}" onclick="event.stopPropagation();v14ShowGeneralDetail('${r.p.id}')"><b>${v14Pct(g.percentage)} ⓘ</b></button></td></tr>`}).join('')}<tr><th>TOTAL</th><th>${money(t.income)}</th><th>${money(t.cost)}</th><th>${money(t.mortgage)}</th><th>${money(t.profit)}</th><th><button type="button" class="v14-return-detail v14-total-return ${cash>=0?'positive':'negative'}" onclick="v14ShowReturnDetail('__total__','cash')"><b>${v14Pct(cash)} ⓘ</b></button></th><th><button type="button" class="v14-return-detail v14-total-return ${econ>=0?'positive':'negative'}" onclick="v14ShowReturnDetail('__total__','economic')"><b>${v14Pct(econ)} ⓘ</b></button></th><th><button type="button" class="v14-return-detail v14-total-return ${generalTotal>=0?'positive':'negative'}" onclick="v14ShowGeneralDetail('__total__')"><b>${v14Pct(generalTotal)} ⓘ</b></button></th></tr></tbody></table></div></div>`;
-  }
-  window.v14ShowGeneralDetail=function(propertyId){
-    const d=profitData(),rows=propertyId==='__total__'?d.rows.filter(r=>v14GeneralData(r).base>0):d.rows.filter(r=>String(r.p.id)===String(propertyId));
-    const totals=rows.reduce((a,r)=>{const g=v14GeneralData(r);a.rent+=g.annualRent;a.mortgage+=g.initialMortgage;a.own+=g.ownCapital;a.base+=g.base;return a},{rent:0,mortgage:0,own:0,base:0});
-    const value=totals.base>0?totals.rent/totals.base*100:NaN;
-    showDetail('％','Rentabilidad general',propertyId==='__total__'?'TOTAL ponderado':(rows[0]?.p.name||''),detailCell('Alquiler anualizado',money(totals.rent))+detailCell('Hipoteca inicial',money(totals.mortgage))+detailCell('Capital propio desembolsado',money(totals.own))+detailCell('Base total',money(totals.base))+detailCell('Cálculo',`${money(totals.rent)} ÷ ${money(totals.base)} = ${v14Pct(value)}`,true));
-  };
-
-  window.v14ShowReturnDetail=function(propertyId,type){
-    const d=profitData(),rows=propertyId==='__total__'?d.rows.filter(r=>r.ownCapital>0):d.rows.filter(r=>r.p.id===propertyId);
-    const sums=rows.reduce((a,r)=>({capital:a.capital+r.ownCapital,income:a.income+r.returnProjection.income,fixed:a.fixed+r.returnProjection.fixed,manual:a.manual+r.returnProjection.manual,mortgage:a.mortgage+r.returnProjection.mortgage,profit:a.profit+r.returnProjection.profit,amortized:a.amortized+r.returnProjection.amortized,months:a.months+r.returnProjection.occupiedMonths}),{capital:0,income:0,fixed:0,manual:0,mortgage:0,profit:0,amortized:0,months:0});
-    const numerator=type==='economic'?sums.profit+sums.amortized:sums.profit,value=sums.capital>0?numerator/sums.capital*100:NaN,title=type==='economic'?'Rentabilidad económica':'Rentabilidad de caja',subtitle=propertyId==='__total__'?'TOTAL ponderado':(rows[0]?.p.name||'');
-    const body=detailCell('Ingresos anualizados',money(sums.income))+detailCell('Gastos fijos anualizados',money(sums.fixed))+detailCell('Otros gastos anualizados',money(sums.manual))+detailCell('Hipoteca anualizada',money(sums.mortgage))+detailCell('Beneficio anualizado',money(sums.profit))+detailCell('Capital amortizado anualizado',money(sums.amortized))+detailCell('Capital propio desembolsado',money(sums.capital))+detailCell('Cálculo',`${money(numerator)} ÷ ${money(sums.capital)} = ${v14Pct(value)}`,true);
-    showDetail('％',title,subtitle,body);
-  };
-
-  const v14RenderProfitBase=renderProfit;
-  renderProfit=function(){v14RenderProfitBase();v14Table()};window.renderProfit=renderProfit;
-
-  const v14Css=document.createElement('style');v14Css.textContent=`
-    #profitProperties .v14-table{width:100%!important;min-width:900px!important;table-layout:fixed!important}
-    #profitProperties .v14-table th,#profitProperties .v14-table td{padding:6px 6px!important;height:34px!important;font-size:14px!important;line-height:1.1!important;white-space:nowrap!important;text-align:right!important;box-sizing:border-box!important}
-    #profitProperties .v14-table th:first-child,#profitProperties .v14-table td:first-child{width:11%!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important}
-    #profitProperties .v14-table th:nth-child(2),#profitProperties .v14-table td:nth-child(2),#profitProperties .v14-table th:nth-child(3),#profitProperties .v14-table td:nth-child(3),#profitProperties .v14-table th:nth-child(4),#profitProperties .v14-table td:nth-child(4),#profitProperties .v14-table th:nth-child(5),#profitProperties .v14-table td:nth-child(5){width:13%!important}
-    #profitProperties .v14-table th:nth-child(6),#profitProperties .v14-table td:nth-child(6){width:17%!important}
-    #profitProperties .v14-table th:nth-child(7),#profitProperties .v14-table td:nth-child(7){width:20%!important}
-    #profitProperties .v14-return-detail{border:0!important;background:transparent!important;padding:2px 3px!important;margin:0!important;font-size:14px!important;white-space:nowrap!important;box-shadow:none!important}
-    #profitProperties .v14-total-return{display:inline-flex!important;align-items:center!important;justify-content:flex-end!important;width:100%!important;min-width:74px!important;color:var(--txt)!important;font-weight:800!important;opacity:1!important;visibility:visible!important}
-    #profitProperties .v14-total-return.positive{color:var(--ok)!important}
-    #profitProperties .v14-total-return.negative{color:var(--danger)!important}
-    #profitProperties .v14-table .oscar-expense-detail{font-size:14px!important;line-height:1!important;padding:2px 3px!important;min-height:0!important}
-    @media(max-width:560px){#profitProperties .v14-table{min-width:860px!important}#profitProperties .v14-table th,#profitProperties .v14-table td{padding:5px 4px!important;height:32px!important;font-size:13px!important}#profitProperties .v14-table .oscar-expense-detail{font-size:13px!important}}
-  `;document.head.appendChild(v14Css);
-  E('profitYear').onchange=renderProfit;E('profitMonth').onchange=renderProfit;if(E('profitProperty'))E('profitProperty').onchange=renderProfit;if(E('profitDeductible'))E('profitDeductible').onchange=renderProfit;
-  renderProfit();
-
-
-
-  /* HOME KPIs DIRECTOS DESDE RENTABILIDAD */
-  function mininosHomeMonthTotals(){
-    const y=E('profitYear'),m=E('profitMonth'),p=E('profitProperty'),d=E('profitDeductible'),current=monthNow();
-    const saved={y:y.value,m:m.value,p:p?.value,d:d?.value};
-    y.value=current.slice(0,4);m.value=current.slice(5,7);if(p)p.value='all';if(d)d.value='all';
-    const rows=profitData().rows;
-    y.value=saved.y;m.value=saved.m;if(p)p.value=saved.p;if(d)d.value=saved.d;
-    return rows.reduce((a,r)=>{a.gastos+=Number(r.fixed||0)+Number(r.manual||0);a.beneficio+=Number(r.profit||0);return a},{gastos:0,beneficio:0});
-  }
-  function mininosOpenCurrentMonthProfit(){
-    const current=monthNow();activateTab('profit');
-    E('profitYear').value=current.slice(0,4);E('profitMonth').value=current.slice(5,7);if(E('profitProperty'))E('profitProperty').value='all';if(E('profitDeductible'))E('profitDeductible').value='all';
-    renderProfit();
-    document.querySelectorAll('#profit .v621-select-button').forEach(b=>{const sel=b.previousElementSibling;if(sel?.tagName==='SELECT')b.textContent=sel.selectedOptions[0]?.textContent||''});
-    requestAnimationFrame(()=>E('profitProperties')?.scrollIntoView({block:'start',behavior:'smooth'}));
-  }
-  function mininosApplyHomeKpis(){
-    const box=E('metrics');if(!box)return;const t=mininosHomeMonthTotals();
-    let cards=[...box.querySelectorAll('.metric')];
-    let beneficio=cards.find(c=>['Flujo del mes','Beneficio del mes'].includes(c.querySelector('.muted')?.textContent.trim()));
-    if(!beneficio){beneficio=document.createElement('div');beneficio.className='card metric';box.appendChild(beneficio)}
-    beneficio.innerHTML=`<span class="muted">Beneficio del mes</span><b class="${t.beneficio>=0?'positive':'negative'}">${money(t.beneficio)}</b>`;
-    cards=[...box.querySelectorAll('.metric')];
-    let gastos=cards.find(c=>c.querySelector('.muted')?.textContent.trim()==='Gastos mensuales');
-    if(!gastos){gastos=document.createElement('div');gastos.className='card metric';box.appendChild(gastos)}
-    gastos.innerHTML=`<span class="muted">Gastos mensuales</span><b class="negative">${money(t.gastos)}</b>`;
-    [beneficio,gastos].forEach(c=>{c.style.cursor='pointer';c.onclick=mininosOpenCurrentMonthProfit;c.title='Abrir Rentabilidad en el mes actual'});
-  }
-  const mininosHomeKpiBase=renderHome;
-  renderHome=function(){mininosHomeKpiBase();mininosApplyHomeKpis()};
-  window.renderHome=renderHome;
-  mininosApplyHomeKpis();
-
-
-  const monthList=m=>m==='all'?Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')):[m];
-  function occurs(x,year,month){
-    if(x.active===false)return false;
-    const point=`${year}-${month}`,start=(x.start||x.date||'').slice(0,7),end=(x.end||'').slice(0,7);
-    if((start&&point<start)||(end&&point>end))return false;
-    if(x.frequency==='once')return (x.date||'').slice(0,7)===point;
-    if((x.frequency||'monthly')==='monthly')return true;
-    const anchor=Number(String(x.date||x.start||`${year}-01`).slice(5,7))||1;
-    const step=x.frequency==='quarterly'?3:x.frequency==='semiannual'?6:12;
-    return (Number(month)-anchor+12)%step===0;
-  }
-  function actualBreakdown(r,d){
-    if(d.month==='all'){
-      const lines=[];
-      const add=(name,value)=>{if(Math.abs(value)>.005)lines.push({name,value})};
-      const fixed=rentFixedValues(r.p,d.year,d.month);
-      add('Comunidad',fixed.community);add('IBI',fixed.ibi);add('Tasa de basura',fixed.waste);
-      (db.profitExpenses||[]).filter(x=>x.propertyId===r.p.id&&!v103AnnualTax(x)).forEach(x=>add(`${x.category||'Otro'} · ${x.concept}`,v13ExpensePeriodValue(x,d.year,d.month)));
-      return lines;
-    }
-    const lines=[],add=(name,value)=>{if(Math.abs(value)>.005)lines.push({name,value})};
-    const point=`${d.year}-${d.month}`,purchase=(r.p.purchaseDate||'').slice(0,7);
-    if(!purchase||purchase<=point)add('Comunidad',Number(r.p.community)||0);
-    if((r.p.ibiDate||'').slice(5,7)===d.month)add('IBI',Number(r.p.ibi)||0);
-    if((r.p.wasteDate||'').slice(5,7)===d.month)add('Tasa de basura',Number(r.p.wasteTax)||0);
-    (db.profitExpenses||[]).filter(x=>x.propertyId===r.p.id&&!v103AnnualTax(x)&&occurs(x,d.year,d.month)).forEach(x=>add(`${x.category||'Otro'} · ${x.concept}`,Number(x.amount)||0));
-    return lines;
-  }
-  function actualCost(r,d){
-    return d.month==='all' ? Number(r.fixed||0)+Number(r.manual||0) : actualBreakdown(r,d).reduce((a,x)=>a+x.value,0);
-  }
-  function data(){
-    const d=profitData();
-    d.rows.forEach(r=>{r.realCosts=actualCost(r,d);r.netProfit=r.income-r.realCosts-r.mortgages});
-    return d;
-  }
-  window.v73ShowRealCosts=function(propertyId){
-    const d=data(),r=d.rows.find(x=>String(x.p.id)===String(propertyId));if(!r)return;
-    const lines=actualBreakdown(r,d),period=d.month==='all'?d.year:E('profitMonth').selectedOptions[0].text+' '+d.year;
-    const html=lines.length?lines.map(x=>`<div class="profit-line"><span>${safe(x.name)}</span><b>${money(x.value)}</b></div>`).join(''):'<span class="muted">No hay gastos reales en este periodo.</span>';
-    showDetail('€','Gasto R. de '+r.p.name,period,detailCell('Total',money(r.realCosts),true)+`<div class="detail-cell detail-wide"><span>Desglose por fecha real de pago</span><div class="profit-lines">${html}</div></div>`);
-  };
-  function draw(){
-    const d=data(),summary=E('profitSummary'),table=E('profitProperties')?.querySelector('table.v14-table');if(!summary||!table)return;
-    const t=d.rows.reduce((a,r)=>{a.income+=r.income;a.normal+=r.fixed+r.manual;a.real+=r.realCosts;a.mortgage+=r.mortgages;a.profit+=r.profit;a.net+=r.netProfit;return a},{income:0,normal:0,real:0,mortgage:0,profit:0,net:0});
-    summary.innerHTML=`<div class="profit-kpis"><div class="card metric"><span class="muted">Ingresos</span><b class="positive">${money(t.income)}</b></div><div class="card metric"><span class="muted">Gastos</span><b class="negative">${money(t.normal)}</b></div><div class="card metric"><span class="muted">Gastos reales</span><b class="negative">${money(t.real)}</b></div><div class="card metric"><span class="muted">Hipotecas</span><b class="negative">${money(t.mortgage)}</b></div><div class="card metric"><span class="muted">Beneficio</span><b class="${t.profit>=0?'positive':'negative'}">${money(t.profit)}</b></div><div class="card metric"><span class="muted">Beneficio R.</span><b class="${t.net>=0?'positive':'negative'}">${money(t.net)}</b></div></div>`;
-    const head=table.tHead.rows[0],body=table.tBodies[0];
-    if(head.cells.length===8){
-      const h=document.createElement('th');h.textContent='Gastos reales';head.insertBefore(h,head.cells[3]);
-      const h2=document.createElement('th');h2.textContent='Beneficio neto';head.insertBefore(h2,head.cells[6]);
-      d.rows.forEach((r,i)=>{
-        const tr=body.rows[i],real=tr.insertCell(3),net=tr.insertCell(6);
-        real.innerHTML=`<button type="button" class="oscar-expense-detail" onclick="event.stopPropagation();v73ShowRealCosts('${safe(r.p.id)}')">${money(r.realCosts)} ⓘ</button>`;
-        net.innerHTML=`<b>${money(r.netProfit)}</b>`;net.className=r.netProfit>=0?'positive':'negative';
-      });
-      const total=body.rows[body.rows.length-1],real=total.insertCell(3),net=total.insertCell(6);real.textContent=money(t.real);net.textContent=money(t.net);
-    }
-  }
-  const baseProfit=renderProfit;
-  renderProfit=function(){baseProfit();draw();requestAnimationFrame(()=>{if(localStorage.getItem('mininos-privacy-mode')==='1'){document.querySelectorAll('#profitSummary .metric b').forEach(x=>x.textContent='***** €')}})};
-  window.renderProfit=renderProfit;
-  function homeValues(){
-    const cur=monthNow(),y=E('profitYear'),m=E('profitMonth'),p=E('profitProperty'),ded=E('profitDeductible'),old=[y.value,m.value,p?.value,ded?.value];
-    y.value=cur.slice(0,4);m.value=cur.slice(5,7);if(p)p.value='all';if(ded)ded.value='all';
-    const d=data(),t=d.rows.reduce((a,r)=>({real:a.real+r.realCosts,net:a.net+r.netProfit}),{real:0,net:0});
-    y.value=old[0];m.value=old[1];if(p)p.value=old[2];if(ded)ded.value=old[3];return t;
-  }
-  const baseHome=renderHome;
-  renderHome=function(){baseHome();const t=typeof window.r2HomeMonthValues==='function'?window.r2HomeMonthValues():homeValues(),cards=[...E('metrics').querySelectorAll('.metric')];let b=cards.find(x=>/Flujo del mes|Beneficio del mes|Beneficio neto del mes/.test(x.querySelector('.muted')?.textContent||'')),g=cards.find(x=>/Gastos mensuales|Gastos reales del mes/.test(x.querySelector('.muted')?.textContent||''));if(b)b.innerHTML=`<span class="muted">Beneficio neto del mes</span><b class="${t.net>=0?'positive':'negative'}">${money(t.net)}</b>`;if(g)g.innerHTML=`<span class="muted">Gastos reales del mes</span><b class="negative">${money(t.real)}</b>`};window.renderHome=renderHome;
-  ['profitYear','profitMonth','profitProperty','profitDeductible'].forEach(id=>{const el=E(id);if(el)el.onchange=renderProfit});
-  const css=document.createElement('style');css.textContent='#profit .profit-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}#profitProperties .v14-table{min-width:1100px!important}';document.head.appendChild(css);
-  document.querySelectorAll('.mininos-header-version').forEach(b=>b.textContent=window.MININOS_APP_VERSION);
-  renderProfit();renderHome();
-
-})();
-
-
-/* Tabla Beneficio por inmueble: primera columna fija y más estrecha */
-(() => {
-  const style = document.createElement('style');
-  style.textContent = `
-    #profitProperties .scroll {
-      overflow-x: auto !important;
-      position: relative !important;
-    }
-    #profitProperties .v14-table th:first-child,
-    #profitProperties .v14-table td:first-child {
-      position: sticky !important;
-      left: 0 !important;
-      z-index: 3 !important;
-      width: 9% !important;
-      max-width: 9% !important;
-      min-width: 78px !important;
-      background: #ffffff !important;
-      box-shadow: 2px 0 0 #e2e9ee !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-    }
-    #profitProperties .v14-table thead th:first-child {
-      z-index: 5 !important;
-      background: #f7f9fb !important;
-    }
-    #profitProperties .v14-table tbody tr:last-child th:first-child {
-      z-index: 4 !important;
-      background: #f7f9fb !important;
-    }
-    @media(max-width:560px) {
-      #profitProperties .v14-table th:first-child,
-      #profitProperties .v14-table td:first-child {
-        width: 8% !important;
-        max-width: 8% !important;
-        min-width: 72px !important;
-      }
-    }
-  `;
-  document.head.appendChild(style);
-})();
+/* v266: la Rentabilidad antigua se ha eliminado. Lo común está en comun.js. */
 
 /* Home - Hipotecas pendientes: vivienda fija y columnas ajustadas al contenido */
 (() => {
@@ -1439,20 +529,19 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
   requestAnimationFrame(()=>requestAnimationFrame(mortgageHomeFit));
 })();
 
-/* AJUSTE FINAL UNICO: tablas de Rentabilidad e Hipotecas pendientes */
+/* AJUSTE FINAL UNICO: tabla de Hipotecas pendientes */
 (() => {
   const css=document.createElement('style');
   css.textContent=`
-    #profitProperties .scroll,#mortgageBrief .scroll{overflow-x:auto!important;position:relative!important;-webkit-overflow-scrolling:touch}
-    #profitProperties table.v14-table,#mortgageBrief table{table-layout:fixed!important;width:max-content!important;min-width:100%!important}
-    #profitProperties table.v14-table th,#profitProperties table.v14-table td,#mortgageBrief table th,#mortgageBrief table td{white-space:nowrap!important;box-sizing:border-box!important}
-    #profitProperties table.v14-table th:first-child,#profitProperties table.v14-table td:first-child,
+    #mortgageBrief .scroll{overflow-x:auto!important;position:relative!important;-webkit-overflow-scrolling:touch}
+    #mortgageBrief table{table-layout:fixed!important;width:max-content!important;min-width:100%!important}
+    #mortgageBrief table th,#mortgageBrief table td{white-space:nowrap!important;box-sizing:border-box!important}
     #mortgageBrief table th:first-child,#mortgageBrief table td:first-child{
       position:sticky!important;left:0!important;z-index:4!important;background:#fff!important;
       box-shadow:2px 0 0 #dfe7ec!important;overflow:hidden!important;text-overflow:ellipsis!important
     }
-    #profitProperties table.v14-table thead th:first-child,#mortgageBrief table thead th:first-child{z-index:6!important;background:#f4f8fb!important}
-    #profitProperties table.v14-table tbody tr:last-child th:first-child,#mortgageBrief table tbody tr:last-child th:first-child{z-index:5!important;background:#f4f8fb!important}
+    #mortgageBrief table thead th:first-child{z-index:6!important;background:#f4f8fb!important}
+    #mortgageBrief table tbody tr:last-child th:first-child{z-index:5!important;background:#f4f8fb!important}
   `;
   document.head.appendChild(css);
 
@@ -1487,17 +576,10 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
     table.style.setProperty('min-width',`${widths.reduce((a,v)=>a+v,0)}px`,'important');
   }
 
-  function fitProfitFinal(){
-    fitTable(document.querySelector('#profitProperties table.v14-table'),[96,82,82,86,88,96,118,108],[180,135,135,140,145,150,175,165],[22,18,18,18,18,18,20,18]);
-  }
   function fitMortgageFinal(){
     fitTable(document.querySelector('#mortgageBrief table'),[96,76,82,82,90,98,88,110],[180,150,145,145,155,165,155,180],[22,18,18,18,18,18,18,20]);
   }
-  function fitBothFinal(){fitProfitFinal();fitMortgageFinal()}
-
-  const finalRenderProfitBase=window.renderProfit;
-  window.renderProfit=function(){finalRenderProfitBase();requestAnimationFrame(()=>requestAnimationFrame(fitProfitFinal))};
-  renderProfit=window.renderProfit;
+  function fitBothFinal(){fitMortgageFinal()}
 
   const finalRenderHomeBase=window.renderHome;
   window.renderHome=function(){finalRenderHomeBase();requestAnimationFrame(()=>requestAnimationFrame(fitMortgageFinal))};
@@ -1668,21 +750,21 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
 })();
 
 
-/* v71 - modo privacidad corregido en Rentabilidad */
+/* v71 - modo privacidad (v266: aplicado a la Rentabilidad nueva) */
 (() => {
   const KEY_PRIVACY='mininos-privacy-mode', MONEY='***** €', PERCENT='***** %';
   const active=()=>localStorage.getItem(KEY_PRIVACY)==='1';
   const css=document.createElement('style');
   css.textContent=`.privacy-toggle-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin:0!important;cursor:pointer}.privacy-toggle-row>span{min-width:0}.privacy-toggle-row .muted{display:block;margin-top:3px;font-size:11px}#privacyMode{appearance:none;-webkit-appearance:none;width:48px!important;height:27px!important;flex:0 0 48px;margin:0!important;border:0!important;border-radius:999px!important;background:#b8c5ce!important;position:relative;cursor:pointer;transition:.2s}#privacyMode:before{content:'';position:absolute;width:21px;height:21px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #102a4340;transition:.2s}#privacyMode:checked{background:#0f6f8c!important}#privacyMode:checked:before{transform:translateX(21px)}body.mininos-privacy-on .privacy-settings-card{border-color:#0f6f8c!important}`;
   document.head.appendChild(css);
-  const setText=(el,value)=>{if(el)el.textContent=value};
+  const setText=(el,value)=>{if(el&&el.textContent!==value)el.textContent=value};
+  const amountText=text=>/%/.test(text)?PERCENT:/€/.test(text)?MONEY:null;
   function maskProfit(){
     if(!active())return;
-    document.querySelectorAll('#profitSummary .metric b').forEach(el=>setText(el,MONEY));
-    E('profitProperties')?.querySelectorAll('tbody tr').forEach(row=>{
-      [1,2,3,4].forEach(i=>{const c=row.cells[i];if(c)setText(c.querySelector('button')||c,MONEY)});
-      [5,6,7].forEach(i=>{const c=row.cells[i];if(c)setText(c.querySelector('button')||c,PERCENT)});
-    });
+    const host=E('profit2');if(!host)return;
+    host.querySelectorAll('#r2Kpis b').forEach(el=>setText(el,MONEY));
+    host.querySelectorAll('#r2Table tbody tr').forEach(row=>[...row.cells].slice(1).forEach(c=>{const t=c.querySelector('button')||c.querySelector('b')||c,v=amountText(t.textContent);if(v)setText(t,v)}));
+    host.querySelectorAll('.r2-record .modern-value').forEach(el=>{const first=el.firstChild;if(first?.nodeType===3&&first.textContent!==MONEY)first.textContent=MONEY});
   }
   function maskDetails(){
     if(!active())return;
@@ -1691,6 +773,8 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
       if(/rentabilidad|tipo de interés/.test(label))setText(value,PERCENT);
       else if(/precio|valor|capital|comunidad|ibi|tasa|renta|fianza|importe|cuota|intereses|saldo|ingreso|gasto|beneficio|hipoteca|base|cálculo|equivalente/.test(label))setText(value,MONEY);
     });
+    E('detailBody')?.querySelectorAll('.r2-breakdown b').forEach(el=>{const v=amountText(el.textContent);if(v)setText(el,v)});
+    const sub=E('detailSubtitle');if(sub&&E('detailBody')?.querySelector('.r2-breakdown')){const v=amountText(sub.textContent);if(v)setText(sub,v)}
   }
   function mask(){
     const on=active();document.body.classList.toggle('mininos-privacy-on',on);if(E('privacyMode'))E('privacyMode').checked=on;if(!on)return;
@@ -1704,17 +788,15 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
   const later=()=>requestAnimationFrame(()=>requestAnimationFrame(mask));
   if(E('privacyMode'))E('privacyMode').onchange=e=>{localStorage.setItem(KEY_PRIVACY,e.target.checked?'1':'0');renderAll();mask()};
   const wrap=n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(...args){const r=f.apply(this,args);later();return r}};
-  ['showProperty','showContract','showPayment','showMortgage','v14ShowReturnDetail','v14ShowGeneralDetail','openExpenseDetailStable'].forEach(wrap);
+  ['showProperty','showContract','showPayment','showMortgage'].forEach(wrap);
   const baseAll=renderAll;renderAll=function(){const r=baseAll();later();return r};window.renderAll=renderAll;
   if(typeof renderHome==='function'){const f=renderHome;renderHome=function(){const r=f();later();return r};window.renderHome=renderHome}
-  if(typeof renderProfit==='function'){const f=renderProfit;renderProfit=function(){const r=f();maskProfit();later();return r};window.renderProfit=renderProfit}
-  ['profitYear','profitMonth','profitProperty','profitDeductible'].forEach(id=>{const el=E(id);if(el)el.addEventListener('change',later)});
-  const profitHost=E('profit');if(profitHost)new MutationObserver(()=>{if(active())later()}).observe(profitHost,{childList:true,subtree:true});
+  const profitHost=E('profit2');if(profitHost)new MutationObserver(()=>{if(active())later()}).observe(profitHost,{childList:true,subtree:true});
+  document.addEventListener('click',e=>{if(active()&&e.target.closest?.('#r2Table button'))later()},true);
   document.querySelectorAll('.mininos-header-version').forEach(b=>b.textContent=window.MININOS_APP_VERSION);
   mask();
 })();
 
-(()=>{const s=document.createElement('style');s.textContent='#profitProperties .v14-table th{text-align:center!important}';document.head.appendChild(s);})();
 
 /* ===== FIN app-v77-core.js ===== */
 
@@ -1753,17 +835,6 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
     const nav=document.querySelector('nav');
     if(nav)MENU_ORDER.forEach(id=>{const button=nav.querySelector(`[data-tab="${id}"]`);if(button)nav.appendChild(button)});
     if(typeof TAB_ORDER!=='undefined')TAB_ORDER.splice(0,TAB_ORDER.length,...MENU_ORDER);
-  }
-  function fixProfitTable(){
-    const table=document.querySelector('#profitProperties table.v14-table');
-    const row=table?.tHead?.rows?.[0];
-    if(!row)return;
-    [...row.cells].forEach(th=>{
-      const text=th.textContent.trim();
-      if(text==='Gastos reales')th.textContent='Gasto R.';
-      if(text==='Beneficio neto')th.textContent='Beneficio R.';
-      th.style.setProperty('text-align','center','important');
-    });
   }
   function installAlertSetting(){
     const section=E('data');
@@ -1805,7 +876,7 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
     const legacyIds=new Set((db.profitExpenses||[]).map(x=>x.legacyFiscalId).filter(Boolean));
     (db.expenses||[]).filter(x=>x.expiry&&!legacyIds.has(x.id)&&dueInWindow(x.expiry)).forEach(x=>{
       const key=`expense:${x.id}:${x.expiry}`,reviewed=!!db.reviewedAlerts[key];
-      addAlert(box,{key,reviewed,text:`${esc(x.category||'Gasto')} de ${esc(prop(x.propertyId)?.name||'Piso')} · ${euro(x.amount)} · vence el ${fmt(x.expiry)}`,onClick:()=>{db.reviewedAlerts[key]=true;localStorage.setItem(KEY,JSON.stringify(db));showFiscalExpense?showFiscalExpense(x.id):openExpense(x.id);renderHome()}});
+      addAlert(box,{key,reviewed,text:`${esc(x.category||'Gasto')} de ${esc(prop(x.propertyId)?.name||'Piso')} · ${euro(x.amount)} · vence el ${fmt(x.expiry)}`,onClick:()=>{db.reviewedAlerts[key]=true;localStorage.setItem(KEY,JSON.stringify(db));typeof showFiscalExpense==='function'?showFiscalExpense(x.id):openExpense(x.id);renderHome()}});
     });
     (db.profitExpenses||[]).filter(x=>x.active!==false&&(x.frequency==='annual'||x.alert)).forEach(x=>{
       let due='';
@@ -1823,27 +894,23 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
       if(!due||!dueInWindow(due))return;
       const amount=x.frequency==='annual'?Number(x.nextAmount||x.amount)||0:Number(x.amount)||0;
       const key=`profitExpenseDue:${x.id}:${due}:${amount}`,reviewed=!!db.reviewedAlerts[key];
-      addAlert(box,{key,reviewed,text:`<span class="profit-alert-main">${esc(x.concept||x.category||'Gasto anual')} · ${esc(prop(x.propertyId)?.name||'Piso')}</span><span class="profit-alert-meta">${euro(amount)} · vence el ${fmt(due)}</span>`,onClick:()=>{db.reviewedAlerts[key]=true;localStorage.setItem(KEY,JSON.stringify(db));showProfitExpense(x.id);renderHome()}});
+      addAlert(box,{key,reviewed,text:`<span class="profit-alert-main">${esc(x.concept||x.category||'Gasto anual')} · ${esc(prop(x.propertyId)?.name||'Piso')}</span><span class="profit-alert-meta">${euro(amount)} · vence el ${fmt(due)}</span>`,onClick:()=>{db.reviewedAlerts[key]=true;localStorage.setItem(KEY,JSON.stringify(db));if(typeof window.r2Edit==='function')window.r2Edit('expense',x.id);renderHome()}});
     });
     if(!box.querySelector('.alert'))box.innerHTML='<div class="empty">Sin avisos</div>';
   }
 
-  const profitBase=window.renderProfit;
-  window.renderProfit=function(){const result=profitBase.apply(this,arguments);fixProfitTable();requestAnimationFrame(fixProfitTable);return result};
-  renderProfit=window.renderProfit;
   const homeBase=window.renderHome;
   window.renderHome=function(){const result=homeBase.apply(this,arguments);rebuildTimedAlerts();return result};
   renderHome=window.renderHome;
   const allBase=window.renderAll||renderAll;
-  window.renderAll=function(){const result=allBase.apply(this,arguments);installAlertSetting();reorderMenu();fixProfitTable();return result};
+  window.renderAll=function(){const result=allBase.apply(this,arguments);installAlertSetting();reorderMenu();return result};
   renderAll=window.renderAll;
 
   const style=document.createElement('style');
-  style.textContent=`#profitProperties .v14-table thead th{text-align:center!important}.mininos-month-input{display:flex;align-items:center;gap:7px}.mininos-month-input input{width:82px!important;margin:0!important}.mininos-month-input span{font-size:12px;color:var(--mut)}`;
+  style.textContent=`.mininos-month-input{display:flex;align-items:center;gap:7px}.mininos-month-input input{width:82px!important;margin:0!important}.mininos-month-input span{font-size:12px;color:var(--mut)}`;
   document.head.appendChild(style);
-  const host=E('profitProperties');if(host)new MutationObserver(fixProfitTable).observe(host,{childList:true,subtree:true});
   document.querySelectorAll('.mininos-header-version').forEach(b=>b.textContent=VERSION);
-  installAlertSetting();reorderMenu();fixProfitTable();renderHome();
+  installAlertSetting();reorderMenu();renderHome();
 })();
 
 /* ===== FIN mininos-v78.js ===== */
@@ -1955,26 +1022,6 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
 
   window.openStoredReceipt=openReceipt;window.removeStoredReceipt=removeReceipt;window.pickStoredReceipt=pickReceipt;window.attachStoredReceipt=attachReceipt;
 
-  const baseOpenExpense=window.openProfitExpense||openProfitExpense;
-  window.openProfitExpense=function(id=''){
-    const before=new Set((db.profitExpenses||[]).map(x=>x.id));
-    baseOpenExpense(id);
-    const fields=E('fields');if(!fields||E('receiptPhoto'))return;
-    fields.insertAdjacentHTML('beforeend',receiptInputHtml());
-    const original=E('form').onsubmit;
-    E('form').onsubmit=async e=>{
-      e.preventDefault();
-      const file=E('receiptPhoto')?.files?.[0];let item=null;
-      try{if(file)item=await fileToReceipt(file)}catch(err){alert(err.message||'No se pudo preparar la foto.');return}
-      original.call(E('form'),e);
-      const targetId=id||((db.profitExpenses||[]).find(x=>!before.has(x.id))?.id);
-      if(item&&targetId)saveReceipt(expenseKey(targetId),item);
-    };
-  };openProfitExpense=window.openProfitExpense;
-
-  const baseShowExpense=window.showProfitExpense||showProfitExpense;
-  window.showProfitExpense=function(id){baseShowExpense(id);const grid=E('detailBody')?.querySelector('.detail-grid');if(grid)grid.insertAdjacentHTML('beforeend',receiptPanel(expenseKey(id),'Justificantes'));E('detailModal')?.classList.remove('expense111');E('detailModal')?.classList.add('mininos-property-detail');const body=E('detailBody');if(body){body.scrollTop=0;requestAnimationFrame(()=>body.scrollTop=0)}};showProfitExpense=window.showProfitExpense;
-
   const baseShowProperty=window.showProperty||showProperty;
   window.showProperty=function(id){
     baseShowProperty(id);const p=prop(id),grid=E('detailBody')?.querySelector('.detail-grid');if(!p||!grid)return;
@@ -2034,39 +1081,6 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
   }
   window.downloadStoredReceipt=downloadReceipt;
 
-  function showHistoricalExpense(id){
-    const x=(db.profitExpenses||[]).find(v=>v.id===id);if(!x)return;
-    showDetail('▥',x.concept,prop(x.propertyId)?.name||'',
-      detailCell('Fecha de pago',fmt(x.date))+detailCell('Importe',euro(x.amount))+detailCell('Categoría',esc(x.category))+
-      detailCell('Contabilización','Ya incluido desde la ficha del piso',true)+detailCell('Observaciones',esc(x.notes),true)
-    );
-    const grid=E('detailBody')?.querySelector('.detail-grid');
-    if(grid)grid.insertAdjacentHTML('beforeend',receiptPanel(expenseReceiptKey(id),'Justificantes'));
-    const dialog=E('detailModal'),body=E('detailBody');dialog?.classList.remove('expense111');dialog?.classList.add('mininos-property-detail');if(body){body.scrollTop=0;requestAnimationFrame(()=>body.scrollTop=0)}
-  }
-
-  window.showHistoricalExpense=showHistoricalExpense;
-
-  function renderHistoricalExpenses(){
-    const box=E('profitExpenseList');if(!box)return;
-    box.querySelectorAll('[data-history-tax]').forEach(x=>x.remove());
-    const year=E('profitYear')?.value||String(new Date().getFullYear()),property=E('profitProperty')?.value||'all';
-    const xs=(db.profitExpenses||[]).filter(x=>x.documentationOnly&&x.sourceType==='annualTax'&&String(x.taxYear)===String(year)&&(property==='all'||x.propertyId===property));
-    xs.forEach(x=>{
-      const card=document.createElement('div');card.className='card click-card history-tax-card';card.dataset.historyTax=x.id;card.onclick=()=>showHistoricalExpense(x.id);
-      const count=(receiptStore()[expenseReceiptKey(x.id)]||[]).length;
-      card.innerHTML=`<div class="modern-line"><div class="modern-icon">▥</div><div class="modern-copy"><div class="modern-title">${esc(x.category)} · ${esc(x.concept)}</div><div class="modern-meta">${esc(prop(x.propertyId)?.name||'')} · ${fmt(x.date)} · Histórico, no suma de nuevo</div><div class="modern-tags"><span class="modern-tag ok">Pagado</span>${count?`<span class="modern-tag">${count} justificante${count===1?'':'s'}</span>`:''}</div></div><div class="modern-value">${euro(x.amount)}<small>documental</small></div></div>`;
-      box.appendChild(card);
-    });
-    if(xs.length&&box.querySelector('.empty'))box.querySelector('.empty').remove();
-  }
-
-  const profitDataBase=window.profitData||profitData;
-  window.profitData=function(){
-    const changed=[];(db.profitExpenses||[]).forEach(x=>{if(x.documentationOnly||x.countInProfit===false){changed.push([x,x.amount]);x.amount=0}});
-    try{return profitDataBase.apply(this,arguments)}finally{changed.forEach(([x,amount])=>x.amount=amount)}
-  };profitData=window.profitData;
-
   window.v12SetTaxPaid=function(propertyId,label,year){
     if(typeof denyViewer==='function'&&denyViewer())return;
     const p=prop(propertyId),field=taxField(label);if(!p||!field)return;
@@ -2094,19 +1108,7 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
     });
   };showProperty=window.showProperty;
 
-  const showExpenseBase=window.showProfitExpense||showProfitExpense;
-  window.showProfitExpense=function(id){
-    const x=(db.profitExpenses||[]).find(v=>v.id===id);if(x?.documentationOnly)return showHistoricalExpense(id);
-    showExpenseBase(id);
-  };showProfitExpense=window.showProfitExpense;
-
-  const renderProfitBase=window.renderProfit||renderProfit;
-  window.renderProfit=function(){const r=renderProfitBase.apply(this,arguments);renderHistoricalExpenses();return r};renderProfit=window.renderProfit;
-  ['profitYear','profitMonth','profitProperty','profitDeductible'].forEach(id=>{const el=E(id);if(el)el.addEventListener('change',()=>requestAnimationFrame(renderHistoricalExpenses))});
-
-  const style=document.createElement('style');style.textContent='.history-tax-card{border-left:4px solid var(--ok)!important}';document.head.appendChild(style);
   document.querySelectorAll('.mininos-header-version').forEach(b=>b.textContent=VERSION);
-  renderProfit();
 })();
 
 /* ===== FIN mininos-v80-archivo.js ===== */
