@@ -313,7 +313,7 @@ dialog#modal.entity-modern-form #fields select option,dialog#modal.entity-modern
 #mortgageList .mortgage-line-v155 .modern-tag{font-size:8px!important;padding:2px 6px!important;line-height:1!important}
 @media(max-width:520px){#mortgageList .mortgage-card-v155{padding-top:3px!important;padding-bottom:3px!important;margin-bottom:4px!important}#mortgageList .mortgage-line-v155{min-height:54px!important;height:54px!important}#mortgageList .mortgage-line-v155 .modern-icon{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important}#mortgageList .mortgage-line-v155 .modern-title{font-size:12px!important}}
 
-/* V266/V267 - Justificantes de gastos en Rentabilidad y pagos históricos */
+/* V266 - Justificantes de gastos en Rentabilidad */
 #fields .r2-receipts,#detailBody .r2-receipts{display:grid;gap:5px;margin-top:6px;padding:6px 7px;border:1px solid #dce7ed;border-radius:9px;background:#fff}
 #fields .r2-receipts-title,#detailBody .r2-receipts-title{font-size:8px;line-height:1;font-weight:800;color:#607789;text-transform:uppercase;letter-spacing:.03em}
 #fields .r2-receipts-empty,#detailBody .r2-receipts-empty{font-size:11px;color:var(--mut)}
@@ -329,6 +329,3 @@ dialog#modal.entity-modern-form #fields select option,dialog#modal.entity-modern
 #fields .r2-receipt-btn.danger,#detailBody .r2-receipt-btn.danger{background:#ffebe9!important;color:#b42318!important;font-size:18px!important}
 #fields .r2-receipts-add,#detailBody .r2-receipts-add{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #fields .r2-receipts-add button,#detailBody .r2-receipts-add button{height:30px!important;min-height:30px!important;margin:0!important;padding:4px 8px!important;border-radius:8px!important;box-shadow:none!important;font-size:10px!important;white-space:nowrap!important}
-#profit2 .r2-history-title{margin:10px 2px 5px;font-size:10px;font-weight:800;color:#607789;text-transform:uppercase;letter-spacing:.03em}
-#profit2 .r2-history{border-left:4px solid var(--ok)!important}
-#detailBody .detail-cell .r2-receipts{border:0;padding:0;background:transparent}
