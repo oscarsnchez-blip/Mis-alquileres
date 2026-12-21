@@ -1,5 +1,5 @@
 /* Gestión Alquiler Mininos - visitas.js
-   v270: cuadrante de visitas (v271: fichas compactas y confirmación propia al eliminar) de candidatos para alquilar un piso.
+   v270: cuadrante de visitas (v271: fichas compactas y confirmación propia al eliminar; v272: personas y sueldo siempre visibles, botones alineados) de candidatos para alquilar un piso.
    Datos en db.visits: {id, propertyId, date, time, name, phone, people, salaries, moveIn, notes, attended}. */
 'use strict';
 (() => {
@@ -35,15 +35,19 @@
     .visit-time small{display:block;margin-top:2px;font-size:7.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .visit-main{min-width:0}
     .visit-name{font-size:12px;font-weight:800;line-height:1.2;color:var(--ui-ink,#13283a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .visit-facts{margin-top:1px;font-size:9.5px;font-weight:650;line-height:1.25;color:#3d5668;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .visit-notes{margin-top:1px;font-size:9px;line-height:1.25;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .visit-facts{display:flex;gap:4px;margin-top:3px;min-width:0}
+    .visit-fact{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:2px 6px;border-radius:7px;background:#f1f5f8;font-size:9.5px;font-weight:750;line-height:1.3;color:#2f4859;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .visit-fact.empty{color:#9aabb8;font-weight:650}
+    .visit-fact.salary{flex:1 1 auto;min-width:0}
+    .visit-extra{margin-top:2px;font-size:9px;line-height:1.25;color:#4f6676;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .visit-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.visit-tags .modern-tag{font-size:8px;padding:2px 5px}
-    .visit-side{display:grid;grid-template-columns:24px 24px;gap:3px;align-items:center;justify-items:center}
-    .visit-check{grid-column:1/-1;display:flex;align-items:center;gap:4px;margin:0!important;font-size:8.5px;font-weight:800;color:var(--mut);cursor:pointer}
-    .visit-check input{width:20px!important;height:20px!important;margin:0!important;accent-color:#16774a}
-    .visit-side .icon-btn{width:24px!important;height:22px!important;min-width:24px!important;min-height:22px!important;border-radius:7px!important;padding:0!important;margin:0!important;font-size:11px!important;box-shadow:none!important}
-    .visit-side>a.icon-btn{grid-column:1;grid-row:2}.visit-side>.icon-btn.danger{grid-column:2;grid-row:2}
-    .visit-side a.icon-btn{display:grid;place-items:center;text-decoration:none;background:#e9f5f8;color:#0f6f8c}
+    .visit-side{display:flex;flex-direction:column;gap:4px;width:58px;align-self:center}
+    .visit-side .visit-check{display:flex;align-items:center;justify-content:center;gap:4px;height:26px;margin:0!important;padding:0 6px;border:1px solid #cbd9e1;border-radius:8px;background:#fff;font-size:10px;font-weight:800;color:#607789;cursor:pointer;box-sizing:border-box}
+    .visit-side .visit-check input{width:14px!important;height:14px!important;min-height:14px!important;margin:0!important;accent-color:#16774a}
+    .visit-side .visit-check.on{border-color:#9ad4b5;background:#e7f8ef;color:#087a49}
+    .visit-side .visit-buttons{display:flex;gap:4px}
+    .visit-side .visit-buttons>*{flex:1 1 0;width:auto!important;min-width:0!important;height:26px!important;min-height:26px!important;margin:0!important;padding:0!important;border-radius:8px!important;font-size:12px!important;box-shadow:none!important;display:grid!important;place-items:center}
+    .visit-side a.icon-btn{text-decoration:none;background:#e9f5f8;color:#0f6f8c}
     .visit-day{margin:10px 2px 5px!important;font-size:12px!important}
     #visitDeleteConfirm{border:0!important;border-radius:16px!important;padding:0!important;box-shadow:0 24px 70px #102a4355!important}
     #visitDeleteConfirm::backdrop{background:#102a4388!important}
@@ -69,7 +73,7 @@
     const time=x.time||preset.time||suggestTime(date,propertyId);
     const html=`<label for="vProperty">Piso</label><select id="vProperty">${db.properties.map(p=>`<option value="${safe(p.id)}" ${p.id===propertyId?'selected':''}>${safe(p.name)}</option>`).join('')}</select>`
       +field('Día','vDate','date',date,'required')
-      +field('Hora','vTime','time',time,'required step="300"')
+      +field('Hora','vTime','time',time,'required')
       +field('Nombre','vName','text',x.name||'','required autocomplete="off" placeholder="Nombre y apellidos"')
       +field('Teléfono','vPhone','tel',x.phone||'','inputmode="tel" autocomplete="off"')
       +field('Personas','vPeople','number',x.people||'','min="1" max="20" inputmode="numeric" placeholder="Nº"')
@@ -150,13 +154,15 @@
         const [bg,ink]=propColor(v.propertyId),past=isPast(v);
         const clash=all.filter(o=>o.id!==v.id&&o.date===v.date&&o.time===v.time&&o.propertyId!==v.propertyId);
         const state=!v.attended&&past?'<span class="modern-tag bad">No vino</span>':'';
-        const facts=[v.people?`👥 ${safe(v.people)}`:'',v.salaries?`💶 ${privacy()?'•••':safe(v.salaries)}`:'',v.moveIn?`📅 ${safe(v.moveIn)}`:''].filter(Boolean);
+        const people=v.people?`👥 ${safe(v.people)} ${Number(v.people)===1?'persona':'personas'}`:'👥 Personas: —';
+        const salary=v.salaries?`💶 ${privacy()?'•••':safe(v.salaries)+(/€/.test(v.salaries)?'':' €')}`:'💶 Sueldo: —';
+        const extra=[v.moveIn?`📅 Entrada: ${safe(v.moveIn)}`:'',v.notes?safe(v.notes):''].filter(Boolean).join(' · ');
         const tags=[state,clash.length?`<span class="modern-tag warn">⚠ A la vez que ${safe(clash.map(o=>propName(o.propertyId)).join(', '))}</span>`:''].filter(Boolean).join('');
         const owner=!viewer();
         return `<div class="card visit-card ${owner?'click-card':''} ${v.attended?'done':past?'missed':''}" style="--visit-bg:${bg};--visit-ink:${ink}" ${owner?`onclick="openVisit('${v.id}')"`:''}>
           <div class="visit-time">${safe(v.time||'--:--')}${manyProps?`<small>${safe(propName(v.propertyId))}</small>`:''}</div>
-          <div class="visit-main"><div class="visit-name">${safe(v.name||'Sin nombre')}</div>${facts.length?`<div class="visit-facts">${facts.join(' · ')}</div>`:''}${v.notes?`<div class="visit-notes">${safe(v.notes)}</div>`:''}${tags?`<div class="visit-tags">${tags}</div>`:''}</div>
-          <div class="visit-side"><label class="visit-check" onclick="event.stopPropagation()">Vino<input type="checkbox" ${v.attended?'checked':''} ${owner?'':'disabled'} onchange="toggleVisit('${v.id}')" aria-label="Ha venido"></label>${v.phone?`<a class="icon-btn" href="tel:${safe(v.phone.replace(/[^\d+]/g,''))}" title="Llamar" aria-label="Llamar" onclick="event.stopPropagation()">📞</a>`:''}${owner?ownerIcon('⌫','Eliminar',`deleteVisit('${v.id}')`,'danger'):''}</div>
+          <div class="visit-main"><div class="visit-name">${safe(v.name||'Sin nombre')}</div><div class="visit-facts"><span class="visit-fact ${v.people?'':'empty'}">${people}</span><span class="visit-fact salary ${v.salaries?'':'empty'}">${salary}</span></div>${extra?`<div class="visit-extra">${extra}</div>`:''}${tags?`<div class="visit-tags">${tags}</div>`:''}</div>
+          <div class="visit-side"><label class="visit-check ${v.attended?'on':''}" onclick="event.stopPropagation()"><input type="checkbox" ${v.attended?'checked':''} ${owner?'':'disabled'} onchange="toggleVisit('${v.id}')" aria-label="Ha venido">Vino</label>${v.phone||owner?`<div class="visit-buttons">${v.phone?`<a class="icon-btn" href="tel:${safe(v.phone.replace(/[^\d+]/g,''))}" title="Llamar" aria-label="Llamar" onclick="event.stopPropagation()">📞</a>`:''}${owner?ownerIcon('⌫','Eliminar',`deleteVisit('${v.id}')`,'danger'):''}</div>`:''}</div>
         </div>`}).join('');
     }).join('');
     if(typeof applyDeviceMode==='function')applyDeviceMode();
