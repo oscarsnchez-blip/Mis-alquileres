@@ -1,5 +1,5 @@
 /* VERSION UNICA DE LA APP: cambiar solo esta linea. */
-window.MININOS_APP_VERSION='v269';
+window.MININOS_APP_VERSION='v270';
 
 /* V176: símbolos interiores de Cobros igualados a 14 px de Hipotecas en móvil. */
 (()=>{
@@ -807,7 +807,7 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
 (() => {
   const VERSION=window.MININOS_APP_VERSION;
   const ALERT_MONTHS_KEY='mininos-alert-months';
-  const MENU_ORDER=['home','profit2','payments','properties','mortgages','contracts','future','simulator','data'];
+  const MENU_ORDER=['home','profit2','payments','properties','mortgages','contracts','visits','future','simulator','data'];
 
   function getAlertMonths(){
     const raw=localStorage.getItem(ALERT_MONTHS_KEY);
