@@ -1,5 +1,5 @@
 /* Gestión Alquiler Mininos - visitas.js
-   v270: cuadrante de visitas de candidatos para alquilar un piso.
+   v270: cuadrante de visitas (v271: fichas compactas y confirmación propia al eliminar) de candidatos para alquilar un piso.
    Datos en db.visits: {id, propertyId, date, time, name, phone, people, salaries, moveIn, notes, attended}. */
 'use strict';
 (() => {
@@ -28,23 +28,25 @@
     .visit-day{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:12px 2px 6px;font-size:13px;font-weight:850;color:var(--ui-ink,#13283a);text-transform:capitalize}
     .visit-day small{font-size:10px;font-weight:700;color:var(--mut);text-transform:none}
     .visit-day.today{color:#0f6f8c}
-    #visitList .visit-card{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 9px!important;margin-bottom:6px!important;border:1px solid var(--ui-line,#e2e9ee)!important;border-left:4px solid var(--visit-ink)!important;border-radius:14px!important;box-shadow:0 4px 14px #17324d0c!important;background:#fff!important}
+    #visitList .visit-card{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:7px;align-items:center;padding:5px 7px 5px 6px!important;margin-bottom:5px!important;border:1px solid var(--ui-line,#e2e9ee)!important;border-left:4px solid var(--visit-ink)!important;border-radius:12px!important;box-shadow:0 3px 10px #17324d0a!important;background:#fff!important;min-height:0!important}
     #visitList .visit-card.done{background:#f7fcf9!important}
-    #visitList .visit-card.missed{opacity:.72}
-    .visit-time{text-align:center;font-size:15px;font-weight:850;color:var(--visit-ink);line-height:1.1}
-    .visit-time small{display:block;margin-top:3px;font-size:8px;font-weight:800;color:var(--mut);text-transform:uppercase}
+    #visitList .visit-card.missed{opacity:.7}
+    .visit-time{min-width:0;text-align:center;font-size:13px;font-weight:850;color:var(--visit-ink);line-height:1.05}
+    .visit-time small{display:block;margin-top:2px;font-size:7.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .visit-main{min-width:0}
-    .visit-name{font-size:13px;font-weight:800;color:var(--ui-ink,#13283a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .visit-facts{display:flex;flex-wrap:wrap;gap:3px 9px;margin-top:3px;font-size:10.5px;font-weight:650;color:#3d5668}
-    .visit-facts span{white-space:nowrap}
-    .visit-notes{margin-top:3px;font-size:10px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .visit-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-    .visit-prop{background:var(--visit-bg)!important;color:var(--visit-ink)!important}
-    .visit-side{display:flex;flex-direction:column;align-items:center;gap:4px}
-    .visit-side .icon-btn{width:28px!important;height:26px!important;min-height:26px!important;border-radius:8px!important;padding:0!important;margin:0!important;font-size:13px!important;box-shadow:none!important}
+    .visit-name{font-size:12px;font-weight:800;line-height:1.2;color:var(--ui-ink,#13283a);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .visit-facts{margin-top:1px;font-size:9.5px;font-weight:650;line-height:1.25;color:#3d5668;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .visit-notes{margin-top:1px;font-size:9px;line-height:1.25;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .visit-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}.visit-tags .modern-tag{font-size:8px;padding:2px 5px}
+    .visit-side{display:grid;grid-template-columns:24px 24px;gap:3px;align-items:center;justify-items:center}
+    .visit-check{grid-column:1/-1;display:flex;align-items:center;gap:4px;margin:0!important;font-size:8.5px;font-weight:800;color:var(--mut);cursor:pointer}
+    .visit-check input{width:20px!important;height:20px!important;margin:0!important;accent-color:#16774a}
+    .visit-side .icon-btn{width:24px!important;height:22px!important;min-width:24px!important;min-height:22px!important;border-radius:7px!important;padding:0!important;margin:0!important;font-size:11px!important;box-shadow:none!important}
+    .visit-side>a.icon-btn{grid-column:1;grid-row:2}.visit-side>.icon-btn.danger{grid-column:2;grid-row:2}
     .visit-side a.icon-btn{display:grid;place-items:center;text-decoration:none;background:#e9f5f8;color:#0f6f8c}
-    .visit-check{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8px;font-weight:800;color:var(--mut)}
-    .visit-check input{width:24px!important;height:24px!important;margin:0!important;accent-color:#16774a}
+    .visit-day{margin:10px 2px 5px!important;font-size:12px!important}
+    #visitDeleteConfirm{border:0!important;border-radius:16px!important;padding:0!important;box-shadow:0 24px 70px #102a4355!important}
+    #visitDeleteConfirm::backdrop{background:#102a4388!important}
     #visits .visit-empty{text-align:center}
     dialog#modal.visit-form .actions{flex-wrap:wrap}
     dialog#modal.visit-form #visitSaveNext{order:-1;margin-right:auto}
@@ -93,7 +95,25 @@
   }
   window.openVisit=openVisit;
   window.toggleVisit=id=>{if(viewer())return;const v=list().find(x=>x.id===id);if(!v)return;v.attended=!v.attended;persist()};
-  window.deleteVisit=id=>{if(viewer())return;del('visits',id)};
+  /* Confirmación propia de la aplicación (mismo diseño que al eliminar un justificante), sin el aviso del navegador. */
+  function askDelete(text){
+    return new Promise(resolve=>{
+      let d=E('visitDeleteConfirm');
+      if(!d){d=document.createElement('dialog');d.id='visitDeleteConfirm';d.innerHTML='<div class="receipt-confirm-box"><b>Eliminar visita</b><p></p><div><button type="button" class="secondary receipt-confirm-cancel">Cancelar</button><button type="button" class="danger receipt-confirm-accept">Eliminar</button></div></div>';document.body.appendChild(d)}
+      d.querySelector('p').textContent=text;
+      const finish=v=>{d.close();resolve(v)};
+      d.querySelector('.receipt-confirm-cancel').onclick=()=>finish(false);
+      d.querySelector('.receipt-confirm-accept').onclick=()=>finish(true);
+      d.oncancel=e=>{e.preventDefault();finish(false)};
+      d.showModal();
+    });
+  }
+  window.deleteVisit=async id=>{
+    if(viewer())return;const v=list().find(x=>x.id===id);if(!v)return;
+    const when=[v.date?new Date(v.date+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'}):'',v.time].filter(Boolean).join(' a las ');
+    if(!await askDelete(`¿Quieres eliminar la visita de ${v.name||'este candidato'}${when?' ('+when+')':''}?`))return;
+    db.visits=list().filter(x=>x.id!==id);persist();
+  };
 
   /* ---------- Cuadrante ---------- */
   function refreshFilter(){
@@ -129,14 +149,14 @@
       return `<div class="visit-day ${d===t?'today':''}"><span>${safe(dayLabel(d))}</span><small>${items.length} ${items.length===1?'visita':'visitas'}</small></div>`+items.map(v=>{
         const [bg,ink]=propColor(v.propertyId),past=isPast(v);
         const clash=all.filter(o=>o.id!==v.id&&o.date===v.date&&o.time===v.time&&o.propertyId!==v.propertyId);
-        const state=v.attended?'<span class="modern-tag ok">Ha venido</span>':past?'<span class="modern-tag bad">No vino</span>':'';
-        const facts=[v.people?`👥 ${safe(v.people)} ${Number(v.people)===1?'persona':'personas'}`:'',v.salaries?`💶 ${privacy()?'•••':safe(v.salaries)}`:'',v.moveIn?`📅 ${safe(v.moveIn)}`:''].filter(Boolean);
-        const tags=[manyProps?`<span class="modern-tag visit-prop">${safe(propName(v.propertyId))}</span>`:'',state,clash.length?`<span class="modern-tag warn">⚠ A la vez que ${safe(clash.map(o=>propName(o.propertyId)).join(', '))}</span>`:''].filter(Boolean).join('');
+        const state=!v.attended&&past?'<span class="modern-tag bad">No vino</span>':'';
+        const facts=[v.people?`👥 ${safe(v.people)}`:'',v.salaries?`💶 ${privacy()?'•••':safe(v.salaries)}`:'',v.moveIn?`📅 ${safe(v.moveIn)}`:''].filter(Boolean);
+        const tags=[state,clash.length?`<span class="modern-tag warn">⚠ A la vez que ${safe(clash.map(o=>propName(o.propertyId)).join(', '))}</span>`:''].filter(Boolean).join('');
         const owner=!viewer();
         return `<div class="card visit-card ${owner?'click-card':''} ${v.attended?'done':past?'missed':''}" style="--visit-bg:${bg};--visit-ink:${ink}" ${owner?`onclick="openVisit('${v.id}')"`:''}>
-          <div class="visit-time">${safe(v.time||'--:--')}</div>
-          <div class="visit-main"><div class="visit-name">${safe(v.name||'Sin nombre')}</div>${facts.length?`<div class="visit-facts">${facts.map(f=>`<span>${f}</span>`).join('')}</div>`:''}${v.notes?`<div class="visit-notes">${safe(v.notes)}</div>`:''}${tags?`<div class="visit-tags">${tags}</div>`:''}</div>
-          <div class="visit-side"><label class="visit-check" onclick="event.stopPropagation()"><input type="checkbox" ${v.attended?'checked':''} ${owner?'':'disabled'} onchange="toggleVisit('${v.id}')" aria-label="Ha venido">Vino</label>${v.phone?`<a class="icon-btn" href="tel:${safe(v.phone.replace(/[^\d+]/g,''))}" title="Llamar" aria-label="Llamar" onclick="event.stopPropagation()">📞</a>`:''}${owner?ownerIcon('⌫','Eliminar',`deleteVisit('${v.id}')`,'danger'):''}</div>
+          <div class="visit-time">${safe(v.time||'--:--')}${manyProps?`<small>${safe(propName(v.propertyId))}</small>`:''}</div>
+          <div class="visit-main"><div class="visit-name">${safe(v.name||'Sin nombre')}</div>${facts.length?`<div class="visit-facts">${facts.join(' · ')}</div>`:''}${v.notes?`<div class="visit-notes">${safe(v.notes)}</div>`:''}${tags?`<div class="visit-tags">${tags}</div>`:''}</div>
+          <div class="visit-side"><label class="visit-check" onclick="event.stopPropagation()">Vino<input type="checkbox" ${v.attended?'checked':''} ${owner?'':'disabled'} onchange="toggleVisit('${v.id}')" aria-label="Ha venido"></label>${v.phone?`<a class="icon-btn" href="tel:${safe(v.phone.replace(/[^\d+]/g,''))}" title="Llamar" aria-label="Llamar" onclick="event.stopPropagation()">📞</a>`:''}${owner?ownerIcon('⌫','Eliminar',`deleteVisit('${v.id}')`,'danger'):''}</div>
         </div>`}).join('');
     }).join('');
     if(typeof applyDeviceMode==='function')applyDeviceMode();
