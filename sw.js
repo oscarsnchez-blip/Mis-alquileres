@@ -1,4 +1,4 @@
-const CACHE='mininos-v269-contratos';
+const CACHE='mininos-v269-desplegables';
 const CORE=['./','./index.html?v=269','./app.css?v=269','./app-v73.js?v=269','./comun.js?v=269','./rentabilidad2.js?v=269'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
