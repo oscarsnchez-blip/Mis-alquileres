@@ -206,6 +206,14 @@
     #contracts .contract-filters .r2-copy-select-button.app-select{height:32px!important;min-height:32px!important;padding:5px 22px 5px 8px!important;font-size:11px!important;border-radius:8px!important}
     #contracts .contract-filters .r2-copy-select-button.app-select:after{right:7px}
     #contractFilterInfo{font-size:10px;margin-top:5px}#contractFilterInfo:empty{display:none}
+    /* v274: filtros de Cobros compactos, igual que Contratos */
+    #payments>.row+.card{padding:8px 9px!important;margin-bottom:8px!important}
+    #payments>.row+.card .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+    #payments>.row+.card label{margin:0 0 3px!important;font-size:10px!important;font-weight:800!important}
+    #payments>.row+.card .r2-copy-select-button.app-select{height:32px!important;min-height:32px!important;padding:5px 22px 5px 8px!important;font-size:11px!important;border-radius:8px!important}
+    #payments>.row+.card .r2-copy-select-button.app-select:after{right:7px}
+    #paymentMonthFilter{height:32px!important;min-height:32px!important;padding:4px 8px!important;font-size:11px!important;font-weight:600!important;border-radius:8px!important;box-sizing:border-box!important}
+    #paymentFilterTotals{margin-top:6px!important;font-size:11px!important}
     @media(max-width:520px){dialog#modal.entity-modern-form #fields .r2-copy-select-button.app-select{height:32px!important;min-height:32px!important;padding:5px 24px 5px 7px!important;font-size:11px!important}}
   `;document.head.appendChild(selectStyle);
   const SELECT_VALUE=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value'),SELECT_INDEX=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'selectedIndex');
