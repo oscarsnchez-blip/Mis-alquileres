@@ -63,6 +63,9 @@
     const same=list().filter(v=>v.date===date&&v.id!==exceptId&&(!propertyId||v.propertyId===propertyId)).map(v=>v.time).filter(Boolean).sort();
     return same.length?addMinutes(same.at(-1),STEP_MIN):DEFAULT_TIME;
   }
+  /* v273: hora con el desplegable propio de la app (cada 15 min) en lugar del reloj del sistema, cuyo botón «Establecer» se cortaba en el móvil. */
+  function timeOptions(sel){const xs=[];for(let m=7*60;m<=23*60+45;m+=15)xs.push(pad(Math.floor(m/60))+':'+pad(m%60));if(sel&&!xs.includes(sel)){xs.push(sel);xs.sort()}return xs.map(t=>`<option value="${t}" ${t===sel?'selected':''}>${t}</option>`).join('')}
+  function setTime(t){const el=E('vTime');if(!el)return;if(![...el.options].some(o=>o.value===t))el.innerHTML=timeOptions(t);el.value=t}
   function field(label,id,type,val,extra=''){return `<label for="${id}">${label}</label><input id="${id}" type="${type}" value="${safe(val)}" ${extra}>`}
   function openVisit(id='',preset={}){
     if(viewer())return;
@@ -73,7 +76,7 @@
     const time=x.time||preset.time||suggestTime(date,propertyId);
     const html=`<label for="vProperty">Piso</label><select id="vProperty">${db.properties.map(p=>`<option value="${safe(p.id)}" ${p.id===propertyId?'selected':''}>${safe(p.name)}</option>`).join('')}</select>`
       +field('Día','vDate','date',date,'required')
-      +field('Hora','vTime','time',time,'required')
+      +`<label for="vTime">Hora</label><select id="vTime">${timeOptions(time)}</select>`
       +field('Nombre','vName','text',x.name||'','required autocomplete="off" placeholder="Nombre y apellidos"')
       +field('Teléfono','vPhone','tel',x.phone||'','inputmode="tel" autocomplete="off"')
       +field('Personas','vPeople','number',x.people||'','min="1" max="20" inputmode="numeric" placeholder="Nº"')
@@ -86,8 +89,8 @@
     modal(id?'Editar visita':'Nueva visita',html,()=>store(collect()));
     const dlg=E('modal');dlg.classList.add('entity-modern-form','visit-form');
     let timeTouched=!!id;
-    E('vTime').addEventListener('input',()=>timeTouched=true);
-    const resuggest=()=>{if(!timeTouched)E('vTime').value=suggestTime(E('vDate').value,E('vProperty').value)};
+    E('vTime').addEventListener('change',()=>timeTouched=true);
+    const resuggest=()=>{if(!timeTouched)setTime(suggestTime(E('vDate').value,E('vProperty').value))};
     E('vDate').addEventListener('change',resuggest);E('vProperty').addEventListener('change',resuggest);
     if(!id){
       const next=document.createElement('button');next.type='button';next.id='visitSaveNext';next.className='secondary';next.textContent='Guardar y otra';
