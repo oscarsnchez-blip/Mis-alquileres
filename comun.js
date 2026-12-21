@@ -7,7 +7,6 @@
   const safe = s => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const getProp = id => typeof prop === 'function' ? prop(id) : db.properties.find(p=>p.id===id);
   const viewer = () => typeof isViewer === 'function' && isViewer();
-
   /* Fiscalidad retirada: su contenido vive como gastos en Rentabilidad. */
   const baseStyle=document.createElement('style');
   baseStyle.textContent=`
@@ -25,12 +24,10 @@
   document.querySelector('nav [data-tab="fiscal"]')?.remove();
   if(typeof TAB_ORDER!=='undefined'){const i=TAB_ORDER.indexOf('fiscal');if(i>=0)TAB_ORDER.splice(i,1)}
   if(document.querySelector('section.on')?.id==='fiscal')activateTab('home');
-
   /* Conserva los gastos fiscales antiguos incorporándolos una sola vez a Rentabilidad. */
   db.profitExpenses=Array.isArray(db.profitExpenses)?db.profitExpenses:[];
   db.expenses.forEach(x=>{if(!db.profitExpenses.some(p=>p.legacyFiscalId===x.id))db.profitExpenses.push({id:uid(),legacyFiscalId:x.id,propertyId:x.propertyId,category:x.category||'Otro',concept:x.description||x.category||'Gasto fiscal',amount:Number(x.amount)||0,frequency:'once',date:x.date,start:x.date,end:x.expiry||x.date,alert:false,active:true,deductible:true,notes:x.receipt||''})});
   db.profitExpenses.filter(x=>x.legacyFiscalId).forEach(x=>x.alert=false);
-
   /* Orden manual por arrastre de Pisos, Contratos e Hipotecas. */
   function moveRecord(kind,id,beforeId){const a=db[kind];if(!Array.isArray(a))return;const from=a.findIndex(x=>String(x.id)===String(id));if(from<0)return;const [item]=a.splice(from,1);let to=beforeId?a.findIndex(x=>String(x.id)===String(beforeId)):a.length;if(to<0)to=a.length;a.splice(to,0,item);localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('mininos-local-updated',new Date().toISOString());scheduleAutoUpload()}
   function decorateOrder(containerId,kind,idFromCard){const box=E(containerId);if(!box)return;[...box.children].filter(c=>c.classList.contains('card')&&!c.classList.contains('empty')).forEach(card=>{const id=idFromCard(card);if(!id)return;card.dataset.orderId=id;card.dataset.orderKind=kind;card.classList.add('reorder-card');if(!card.querySelector('.drag-handle')){const h=document.createElement('span');h.className='drag-handle';h.textContent='↕';h.title='Mantén pulsado y arrastra para ordenar';h.onpointerdown=e=>startReorder(e,card,box);h.onclick=e=>{e.preventDefault();e.stopPropagation()};card.appendChild(h)}})}
@@ -72,7 +69,6 @@
     decorateOrder('contractList','contracts',idFrom('contract',/showContract\('([^']+)'\)/));
     decorateOrder('mortgageList','mortgages',idFrom('mortgage',/showMortgage\('([^']+)'\)/));
   }
-
   /* La tabla de Hipotecas pendientes de Inicio respeta el orden manual. */
   function syncMortgageBriefOrder(){
     const body=E('mortgageBrief')?.querySelector('tbody');
@@ -87,7 +83,6 @@
     });
     if(total)body.appendChild(total);
   }
-
   /* Diseño moderno de fichas y modales. */
   const modernStyle=document.createElement('style');
   modernStyle.textContent=`
@@ -112,12 +107,20 @@
   const actions=(edit,remove,extra='')=>viewer()?'':`<div class="modern-actions">${extra}${remove?ownerIcon('⌫','Eliminar',remove,'danger'):''}</div>`;
   const card=(onclick,icon,title,meta,value,sub,tags,acts)=>`<div class="card click-card" onclick="${onclick}"><div class="modern-line"><div class="modern-icon">${modernIcons[icon]}</div><div class="modern-copy"><div class="modern-title">${safe(title)}</div><div class="modern-meta">${meta}</div>${tags?`<div class="modern-tags">${tags}</div>`:''}</div><div class="modern-value">${value}<small>${safe(sub||'')}</small></div>${acts||'<div></div>'}</div></div>`;
   function modernProperties(){E('propertyList').innerHTML=db.properties.length?db.properties.map(x=>card(`showProperty('${x.id}')`,'property',x.name,safe(x.address),money(x.value),'Valor actual','',actions(`openProperty('${x.id}')`,`del('properties','${x.id}')`))).join(''):'<div class="card empty">Añade tu primer piso</div>'}
-  function modernContracts(){E('contractList').innerHTML=db.contracts.length?db.contracts.map(x=>{const future=x.start&&x.start>today(),ended=x.end&&x.end<today(),state=future?tag('Próximo','warn'):ended?tag('Finalizado'):tag('Activo','ok');return card(`showContract('${x.id}')`,'contract',getProp(x.propertyId)?.name||'Contrato',`${safe(x.tenant)} · ${fmt(x.start)} a ${fmt(x.end)}`,money(x.rent)+'/mes','',state,actions(`openContract('${x.id}')`,`del('contracts','${x.id}')`))}).join(''):'<div class="card empty">No hay contratos</div>'}
-  function modernPayments(){refreshPaymentFilters();const p=E('paymentPropertyFilter').value,m=E('paymentMonthFilter').value,active=db.contracts.filter(c=>(p==='all'||c.propertyId===p)&&(!c.start||c.start.slice(0,7)<=m)&&(!c.end||c.end.slice(0,7)>=m)),received=active.reduce((a,c)=>a+(db.payments.find(x=>x.contractId===c.id&&x.month===m)?.amount||0),0),expected=active.reduce((a,c)=>a+(+c.rent||0),0);E('paymentFilterTotals').innerHTML=`Cobrado: <b>${money(received)}</b> · Pendiente: <b>${money(Math.max(0,expected-received))}</b>`;E('paymentList').innerHTML=active.length?active.map(c=>{const x=db.payments.find(v=>v.contractId===c.id&&v.month===m),paid=!!x,onclick=paid?`showPayment('${x.id}')`:'';return `<div class="card ${paid?'click-card':''}" ${onclick?`onclick="${onclick}"`:''}><div class="modern-line"><div class="modern-icon">${modernIcons.payment}</div><div class="modern-copy"><div class="modern-title">${safe(getProp(c.propertyId)?.name||'')}</div><div class="modern-meta">${safe(c.tenant)}${c.rentBank?' · '+safe(c.rentBank):''}</div><div class="modern-tags">${tag(paid?'Cobrado':'Pendiente',paid?'ok':'warn')}${paid?tag(fmt(x.date)):tag('Día '+(c.dueDay||''))}</div></div><div class="modern-value">${money(paid?x.amount:c.rent)}<small>${paid?safe(x.method||'Transferencia'):'Importe esperado'}</small></div><div class="payment-actions-v169"><span class="payment-buttons-v169">${paid?`<button class="icon-btn primary payment-pdf-v169" title="Comprobante PDF" onclick="event.stopPropagation();receipt(db.payments.find(v=>v.id==='${x.id}'))">▧</button>`:''}${paid&&!viewer()?ownerIcon('⌫','Eliminar',`toggleMonthlyPayment('${c.id}','${m}')`,'danger'):''}</span><span class="payment-check-slot-v169"><input class="modern-check" type="checkbox" ${paid?'checked':''} onclick="event.stopPropagation()" onchange="toggleMonthlyPayment('${c.id}','${m}')"></span></div></div></div>`}).join(''):'<div class="card empty">No hay contratos activos con estos filtros</div>';if(typeof applyDeviceMode==='function')applyDeviceMode()}
+  /* v269: Contratos filtrables por vivienda y estado. Los finalizados se ocultan por defecto,
+     pero se conservan y siguen contando en Rentabilidad y Cobros de su periodo. */
+  function contractState(x){const t=today();return x.start&&x.start>t?'future':x.end&&x.end<t?'ended':'active'}
+  function refreshContractFilters(){const sel=E('contractPropertyFilter');if(!sel)return;const old=sel.value;sel.innerHTML='<option value="all">Todas</option>'+opts(pOpts());if([...sel.options].some(o=>o.value===old))sel.value=old}
+  function modernContracts(){refreshContractFilters();const p=E('contractPropertyFilter')?.value||'all',s=E('contractStatusFilter')?.value||'current',byProperty=db.contracts.filter(x=>p==='all'||x.propertyId===p),list=byProperty.filter(x=>{const st=contractState(x);return s==='all'||(s==='ended'?st==='ended':st!=='ended')}),hiddenEnded=s==='current'?byProperty.filter(x=>contractState(x)==='ended').length:0,totals=E('contractFilterTotals');if(totals)totals.innerHTML=db.contracts.length?`Mostrando <b>${list.length}</b> de ${db.contracts.length} contratos${hiddenEnded?` · ${hiddenEnded} finalizado${hiddenEnded===1?'':'s'} oculto${hiddenEnded===1?'':'s'}`:''}`:'';E('contractList').innerHTML=list.length?list.map(x=>{const st=contractState(x),state=st==='future'?tag('Próximo','warn'):st==='ended'?tag('Finalizado'):tag('Activo','ok');return card(`showContract('${x.id}')`,'contract',getProp(x.propertyId)?.name||'Contrato',`${safe(x.tenant)} · ${fmt(x.start)} a ${fmt(x.end)}`,money(x.rent)+'/mes','',state,actions(`openContract('${x.id}')`,`del('contracts','${x.id}')`))}).join(''):db.contracts.length?'<div class="card empty">No hay contratos con estos filtros</div>':'<div class="card empty">No hay contratos</div>';if(typeof applyDeviceMode==='function')applyDeviceMode()}
+  function modernPayments(){refreshPaymentFilters();const p=E('paymentPropertyFilter').value,m=E('paymentMonthFilter').value,active=db.contracts.filter(c=>(p==='all'||c.propertyId===p)&&(!c.start||c.start.slice(0,7)<=m)&&(!c.end||c.end.slice(0,7)>=m)),received=active.reduce((a,c)=>a+(db.payments.find(x=>x.contractId===c.id&&x.month===m)?.amount||0),0),expected=active.reduce((a,c)=>{const x=db.payments.find(v=>v.contractId===c.id&&v.month===m);return a+(x&&x.status!=='parcial'&&x.status!=='pendiente'?(Number(x.amount)||0):(+c.rent||0))},0);E('paymentFilterTotals').innerHTML=`Cobrado: <b>${money(received)}</b> · Pendiente: <b>${money(Math.max(0,expected-received))}</b>`;E('paymentList').innerHTML=active.length?active.map(c=>{const x=db.payments.find(v=>v.contractId===c.id&&v.month===m),paid=!!x,onclick=paid?`showPayment('${x.id}')`:(viewer()?'':`openPaymentFor('${c.id}','${m}')`);return `<div class="card ${onclick?'click-card':''}" ${onclick?`onclick="${onclick}"`:''}><div class="modern-line"><div class="modern-icon">${modernIcons.payment}</div><div class="modern-copy"><div class="modern-title">${safe(getProp(c.propertyId)?.name||'')}</div><div class="modern-meta">${safe(c.tenant)}${c.rentBank?' · '+safe(c.rentBank):''}</div><div class="modern-tags">${tag(paid?'Cobrado':'Pendiente',paid?'ok':'warn')}${paid?tag(fmt(x.date)):tag('Día '+(c.dueDay||''))}</div></div><div class="modern-value">${money(paid?x.amount:c.rent)}<small>${paid?safe(x.method||'Transferencia'):'Importe esperado'}</small></div><div class="payment-actions-v169"><span class="payment-buttons-v169">${paid?`<button class="icon-btn primary payment-pdf-v169" title="Comprobante PDF" onclick="event.stopPropagation();receipt(db.payments.find(v=>v.id==='${x.id}'))">▧</button>`:''}${paid&&!viewer()?ownerIcon('⌫','Eliminar',`toggleMonthlyPayment('${c.id}','${m}')`,'danger'):''}${!paid&&!viewer()?ownerIcon('✎','Registrar importe cobrado',`openPaymentFor('${c.id}','${m}')`):''}</span><span class="payment-check-slot-v169"><input class="modern-check" type="checkbox" ${paid?'checked':''} onclick="event.stopPropagation()" onchange="toggleMonthlyPayment('${c.id}','${m}')"></span></div></div></div>`}).join(''):'<div class="card empty">No hay contratos activos con estos filtros</div>';if(typeof applyDeviceMode==='function')applyDeviceMode()}
   function modernMortgages(){E('mortgageList').innerHTML=db.mortgages.length?db.mortgages.map(x=>{const r=currentLoanRow(x),future=futureMortgagePayment(x),extra=`<button class="icon-btn primary" title="Ver amortización" onclick="event.stopPropagation();showAmort('${x.id}')">▤</button>`;return `<div class="card click-card mortgage-card-v155" onclick="showMortgage('${x.id}')"><div class="modern-line mortgage-line-v155"><div class="modern-icon">${modernIcons.mortgage}</div><div class="modern-copy"><div class="modern-title">${safe(getProp(x.propertyId)?.name||'Hipoteca')}</div><div class="modern-meta">${safe(x.bank)} · ${safe(mortgageRateLabel(x))}</div><div class="modern-tags">${tag(remainingText(x))}</div></div><div class="mortgage-numbers-v155"><strong>${money(balanceAt(x))}</strong><small><span>Actual ${money(r.payment)}</span><span>Futura ${money(future)}</span></small></div>${actions(`openMortgage('${x.id}')`,`del('mortgages','${x.id}')`,extra)}</div></div>`}).join(''):'<div class="card empty">No hay hipotecas</div>'}
   renderProperties=modernProperties;renderContracts=modernContracts;renderPayments=modernPayments;renderMortgages=modernMortgages;
   E('paymentPropertyFilter').onchange=modernPayments;E('paymentMonthFilter').onchange=modernPayments;
-
+  /* v269: registrar un cobro pendiente indicando el importe realmente cobrado (por ejemplo, medio mes). */
+  function openPaymentFor(contractId,month){if(viewer())return;const c=con(contractId);if(!c)return;openPayment('');const set=(id,v)=>{const el=E(id);if(el)el.value=v};set('fContract',contractId);set('fMonth',month);set('fAmount',Number(c.rent)||'');E('fAmount')?.focus()}
+  window.openPaymentFor=openPaymentFor;
+  const contractFilterChange=()=>{modernContracts();decorateAllOrders()};
+  if(E('contractPropertyFilter'))E('contractPropertyFilter').onchange=contractFilterChange;if(E('contractStatusFilter'))E('contractStatusFilter').onchange=contractFilterChange;
   /* Capital propio desembolsado en Pisos (lo usa Rentabilidad). */
   const v14OpenPropertyBase=openProperty;
   openProperty=function(id=''){
@@ -136,10 +139,8 @@
       if(saved){saved.ownCapital=own;localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('mininos-local-updated',new Date().toISOString());scheduleAutoUpload();renderAll()}
     };
   };window.openProperty=openProperty;
-
   const v14ShowPropertyBase=showProperty;
   showProperty=function(id){v14ShowPropertyBase(id);const x=prop(id),grid=E('detailBody')?.querySelector('.detail-grid');if(x&&grid){const cell=document.createElement('div');cell.className='detail-cell';cell.innerHTML='<span>Capital propio desembolsado</span><b>'+money(Number(x.ownCapital)||0)+'</b>';grid.appendChild(cell)}};window.showProperty=showProperty;
-
   /* Inicio: avisos de cobro solo para contratos vigentes. */
   function filterPaymentAlerts(){
     const box=E('alerts');if(!box)return;
@@ -150,7 +151,6 @@
     });
     if(!box.querySelector('.alert'))box.innerHTML='<div class="empty">Sin avisos</div>';
   }
-
   /* Inicio: KPI del mes calculados y abiertos en la Rentabilidad nueva. */
   function openCurrentMonthProfit(){
     const current=monthNow();
@@ -170,7 +170,6 @@
     real.innerHTML=`<span class="muted">Gastos reales del mes</span><b class="negative">${money(realValue)}</b>`;
     [net,real].forEach(c=>{c.style.cursor='pointer';c.onclick=openCurrentMonthProfit;c.title='Abrir Rentabilidad en el mes actual'});
   }
-
   const homeBase=renderHome;
   renderHome=function(){const r=homeBase.apply(this,arguments);filterPaymentAlerts();syncMortgageBriefOrder();applyHomeKpis();return r};
   window.renderHome=renderHome;
