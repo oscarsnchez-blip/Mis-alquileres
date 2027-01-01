@@ -1,7 +1,8 @@
 /* Gestión Alquiler Mininos - comun.js
    Funciones comunes de Inicio, Pisos, Contratos, Cobros e Hipotecas.
    Extraídas del antiguo bloque de Rentabilidad (eliminado en v266) sin cambiar su comportamiento.
-   v269: filtros de Contratos, importe real de cada cobro y desplegables propios en toda la aplicación. */
+   v276: los gastos fiscales antiguos solo se migran una vez; si se borran no vuelven.
+     v269: filtros de Contratos, importe real de cada cobro y desplegables propios en toda la aplicación. */
 'use strict';
 (() => {
   const money = n => typeof euro === 'function' ? euro(n) : new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n)||0);
@@ -29,7 +30,8 @@
 
   /* Conserva los gastos fiscales antiguos incorporándolos una sola vez a Rentabilidad. */
   db.profitExpenses=Array.isArray(db.profitExpenses)?db.profitExpenses:[];
-  db.expenses.forEach(x=>{if(!db.profitExpenses.some(p=>p.legacyFiscalId===x.id))db.profitExpenses.push({id:uid(),legacyFiscalId:x.id,propertyId:x.propertyId,category:x.category||'Otro',concept:x.description||x.category||'Gasto fiscal',amount:Number(x.amount)||0,frequency:'once',date:x.date,start:x.date,end:x.expiry||x.date,alert:false,active:true,deductible:true,notes:x.receipt||''})});
+  if(!Array.isArray(db.legacyFiscalMigrated))db.legacyFiscalMigrated=db.expenses.filter(x=>db.profitExpenses.some(p=>p.legacyFiscalId===x.id)).map(x=>x.id);
+  db.expenses.forEach(x=>{if(db.legacyFiscalMigrated.includes(x.id))return;db.legacyFiscalMigrated.push(x.id);if(!db.profitExpenses.some(p=>p.legacyFiscalId===x.id))db.profitExpenses.push({id:uid(),legacyFiscalId:x.id,propertyId:x.propertyId,category:x.category||'Otro',concept:x.description||x.category||'Gasto fiscal',amount:Number(x.amount)||0,frequency:'once',date:x.date,start:x.date,end:x.expiry||x.date,alert:false,active:true,deductible:true,notes:x.receipt||''})});
   db.profitExpenses.filter(x=>x.legacyFiscalId).forEach(x=>x.alert=false);
 
   /* Orden manual por arrastre de Pisos, Contratos e Hipotecas. */
