@@ -1,5 +1,5 @@
-const CACHE='mininos-v276-gastos-coinciden';
-const CORE=['./','./index.html?v=276','./app.css?v=276','./app-v73.js?v=276','./comun.js?v=276','./rentabilidad2.js?v=276','./visitas.js?v=276'];
+const CACHE='mininos-v277-gastos-anuales';
+const CORE=['./','./index.html?v=277','./app.css?v=277','./app-v73.js?v=277','./comun.js?v=277','./rentabilidad2.js?v=277','./visitas.js?v=277'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{cache:'no-store'}).then(r=>{if(r&&r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)))});
