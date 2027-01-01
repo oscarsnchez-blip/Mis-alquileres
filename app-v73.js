@@ -1,5 +1,5 @@
 /* VERSION UNICA DE LA APP: cambiar solo esta linea. */
-window.MININOS_APP_VERSION='v274';
+window.MININOS_APP_VERSION='v275';
 
 /* V176: símbolos interiores de Cobros igualados a 14 px de Hipotecas en móvil. */
 (()=>{
@@ -271,7 +271,7 @@ function detailCell(label,value,wide=false){return `<div class="detail-cell ${wi
 function showDetail(icon,title,subtitle,html,actions=''){E('detailIcon').textContent=icon;E('detailTitle').textContent=title;E('detailSubtitle').textContent=subtitle||'';E('detailBody').innerHTML=`<div class="detail-grid">${html}</div>`;E('detailActions').innerHTML=actions+`<button type="button" class="secondary" onclick="E('detailModal').close()">Cerrar</button>`;const d=E('detailModal');d.scrollTop=0;d.showModal();requestAnimationFrame(()=>{d.scrollTop=0;d.scrollTo(0,0)});applyDeviceMode()}
 function ownerIcon(icon,label,code,kind='secondary'){return `<button class="icon-btn ${kind} owner-action" title="${esc(label)}" aria-label="${esc(label)}" onclick="event.stopPropagation();${code}">${icon}</button>`}
 function showProperty(id){const x=prop(id);if(!x)return;const c=db.contracts.find(v=>v.propertyId===id&&(!v.end||v.end>=today()));showDetail('🏠',x.name,'',detailCell('Dirección',esc(x.address),true)+detailCell('Fecha de compra',fmt(x.purchaseDate))+detailCell('Precio de compra',euro(x.purchase))+detailCell('Valor actual',euro(x.value))+detailCell('Comunidad mensual',euro(x.community))+detailCell('Referencia catastral',esc(x.cadastral),true)+detailCell('CUPS electricidad',esc(x.cupsElectric),true)+detailCell('CUPS gas',esc(x.cupsGas),true)+detailCell('IBI anual',euro(x.ibi))+detailCell('Fecha IBI',fmt(x.ibiDate))+detailCell('Tasa de basura',euro(x.wasteTax))+detailCell('Fecha basura',fmt(x.wasteDate))+detailCell('Contrato activo',c?esc(c.tenant)+' · '+euro(c.rent)+'/mes':'Sin contrato',true),ownerIcon('✎','Editar',`E('detailModal').close();openProperty('${id}')`))}
-function showContract(id){const x=db.contracts.find(v=>v.id===id);if(!x)return;showDetail('📄',prop(x.propertyId)?.name||'Contrato','',detailCell('Inquilino',esc(x.tenant))+detailCell('Teléfono',esc(x.phone))+detailCell('Inicio',fmt(x.start))+detailCell('Finalización',fmt(x.end))+detailCell('Renta mensual',euro(x.rent))+detailCell('Día previsto de pago',x.dueDay)+detailCell('Fianza',euro(x.deposit))+detailCell('Depósito de fianza',esc(x.depositLocation))+detailCell('Banco receptor',esc(x.rentBank),true),ownerIcon('✎','Editar',`E('detailModal').close();openContract('${id}')`))}
+function showContract(id){const x=db.contracts.find(v=>v.id===id);if(!x)return;showDetail('📄',prop(x.propertyId)?.name||'Contrato','',detailCell('Inquilino',esc(x.tenant))+detailCell('Teléfono',esc(x.phone))+detailCell('Inicio',fmt(x.start))+detailCell('Finalización',fmt(x.end))+detailCell('Próxima anualidad',window.mininosNextAnniversary?.(x)?`${fmt(window.mininosNextAnniversary(x).date)} · ${window.mininosNextAnniversary(x).n}.ª`:'—')+detailCell('Renta mensual',euro(x.rent))+detailCell('Día previsto de pago',x.dueDay)+detailCell('Fianza',euro(x.deposit))+detailCell('Depósito de fianza',esc(x.depositLocation))+detailCell('Banco receptor',esc(x.rentBank),true),ownerIcon('✎','Editar',`E('detailModal').close();openContract('${id}')`))}
 function showPayment(id){const x=db.payments.find(v=>v.id===id);if(!x)return;const c=con(x.contractId);showDetail('💶',prop(c?.propertyId)?.name||'Cobro',c?.tenant||'',detailCell('Mes',esc(x.month))+detailCell('Fecha de pago',fmt(x.date))+detailCell('Importe',euro(x.amount))+detailCell('Estado',esc(x.status))+detailCell('Método',esc(x.method))+detailCell('Banco receptor',esc(c?.rentBank))+detailCell('Observaciones',esc(x.notes),true),ownerIcon('✎','Editar',`E('detailModal').close();openPayment('${id}')`)+`<button class="icon-btn primary" title="Generar comprobante PDF" aria-label="Generar comprobante PDF" onclick="event.stopPropagation();receipt(db.payments.find(v=>v.id==='${id}'))">▧</button>`) }
 function showMortgage(id){const x=db.mortgages.find(v=>v.id===id);if(!x)return;const r=currentLoanRow(x),bal=balanceAt(x),am=x.principal-bal;showDetail('🏦',prop(x.propertyId)?.name||'Hipoteca','',detailCell('Banco',esc(x.bank))+detailCell('Capital inicial',euro(x.principal))+detailCell('Capital pendiente',euro(bal))+detailCell('Capital amortizado',euro(am))+detailCell('Tipo de hipoteca',esc(mortgageRateLabel(x)))+detailCell('Cuota del mes',euro(r.payment))+detailCell('Capital del mes',euro(r.capital))+detailCell('Intereses del mes',euro(r.interest))+detailCell('Tiempo restante',remainingText(x))+detailCell('Fecha de inicio',fmt(x.start))+detailCell('Plazo total',esc(x.years)+' años')+detailCell('Saldo informado',euro(x.currentBalance))+detailCell('Fecha del saldo',fmt(x.balanceDate)),`<button class="icon-btn primary" title="Ver amortización" aria-label="Ver amortización" onclick="E('detailModal').close();showAmort('${id}')">▤</button>`+ownerIcon('✎','Editar',`E('detailModal').close();openMortgage('${id}')`))}
 function renderProperties(){E('propertyList').innerHTML=db.properties.length?db.properties.map(x=>`<div class="card click-card" onclick="showProperty('${x.id}')"><div class="row"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.address)}</div></div><b>${euro(x.value)}</b></div><div class="detail-hint">Pulsa para ver la ficha</div><div class="icon-actions">${ownerIcon('✎','Editar',`openProperty('${x.id}')`)}${ownerIcon('⌫','Eliminar',`del('properties','${x.id}')`,'danger')}</div></div>`).join(''):'<div class="card empty">Añade tu primer piso</div>'}
@@ -851,7 +851,20 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
       renderHome();
     });
   }
-  function addAlert(box,{key,text,onClick,reviewed=false}){
+    /* v275: próxima fecha de fin de anualidad de un contrato (aniversario de su inicio); la última coincide con la finalización. */
+    function contractAnniversary(c){
+      if(!c?.start)return null;const t=today();if(c.end&&c.end<t)return null;
+      const [sy,sm,sd]=c.start.split('-').map(Number);
+      for(let n=1;n<=100;n++){
+        const d=new Date(sy+n,sm-1,sd,12);if(d.getMonth()!==sm-1)d.setDate(0);
+        const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        if(c.end&&iso>=c.end)return c.end>=t?{date:c.end,n,final:true}:null;
+        if(iso>=t)return{date:iso,n,final:false};
+      }
+      return null;
+    }
+    window.mininosNextAnniversary=contractAnniversary;
+    function addAlert(box,{key,text,onClick,reviewed=false}){
     const card=document.createElement('div');
     card.className='item alert'+(reviewed?' reviewed':'');
     card.dataset.mininosTimedAlert=key;
@@ -896,6 +909,14 @@ E('simRate').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();v12RenderSimul
       const key=`profitExpenseDue:${x.id}:${due}:${amount}`,reviewed=!!db.reviewedAlerts[key];
       addAlert(box,{key,reviewed,text:`<span class="profit-alert-main">${esc(x.concept||x.category||'Gasto anual')} · ${esc(prop(x.propertyId)?.name||'Piso')}</span><span class="profit-alert-meta">${euro(amount)} · vence el ${fmt(due)}</span>`,onClick:()=>{db.reviewedAlerts[key]=true;localStorage.setItem(KEY,JSON.stringify(db));if(typeof window.r2Edit==='function')window.r2Edit('expense',x.id);renderHome()}});
     });
+      /* v275: aviso al final de cada anualidad del contrato (renovación año a año) y al final del contrato, con la antelación configurada. */
+      db.contracts.forEach(c=>{
+        const info=contractAnniversary(c);if(!info||!dueInWindow(info.date))return;
+        const newer=db.contracts.some(o=>o.id!==c.id&&o.propertyId===c.propertyId&&o.start&&c.start&&o.start>c.start&&o.start<=info.date);if(newer)return;
+        const key=`contractYear:${c.id}:${info.date}`,reviewed=!!db.reviewedAlerts[key];
+        const label=info.final?'Fin de contrato':`Fin de la ${info.n}.ª anualidad`;
+        addAlert(box,{key,reviewed,text:`${label} · ${esc(prop(c.propertyId)?.name||'Piso')} · ${esc(c.tenant||'')} · ${fmt(info.date)}`,onClick:()=>{db.reviewedAlerts[key]=true;localStorage.setItem(KEY,JSON.stringify(db));showContract(c.id);renderHome()}});
+      });
     if(!box.querySelector('.alert'))box.innerHTML='<div class="empty">Sin avisos</div>';
   }
 
